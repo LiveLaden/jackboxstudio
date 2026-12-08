@@ -24,6 +24,7 @@ import {
   validatePack,
 } from './types'
 import type { PtbInstallStatus, PtbKind, PtbPack } from './types'
+import { readChosenSid } from '../voiceSettings'
 import './ptb.css'
 
 // Mirrors PTB_INSTALL_READY in src-tauri/src/lib.rs. Flip both together.
@@ -470,6 +471,7 @@ function PtbApp({ view = 'pack' }: { view?: 'pack' | 'action' }) {
         {
           path: game.gameRoot,
           pack: toWirePack(pack),
+          sid: readChosenSid(),
         },
       )
       setGame(status)

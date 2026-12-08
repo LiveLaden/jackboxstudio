@@ -12,7 +12,12 @@ use sherpa_onnx::{
 };
 use vorbis_rs::{VorbisDecoder, VorbisEncoderBuilder};
 
-const DEFAULT_VOICE_ID: i32 = 0;
+/// The voice used when no choice has been made (the first of the eight
+/// speakers in `voices.bin`).
+pub const DEFAULT_VOICE_ID: i32 = 0;
+/// Number of speakers bundled in `voices.bin` (4 female, 4 male). Valid voice
+/// numbers are `0..VOICE_COUNT`.
+pub const VOICE_COUNT: i32 = 8;
 const MAX_SPOKEN_SECONDS: f64 = 10.0;
 const MAX_OGG_BYTES: usize = 1_000_000;
 
@@ -69,14 +74,15 @@ impl TtsEngine {
         Ok(Self { inner })
     }
 
-    pub fn synthesize_question(&self, spoken_text: &str) -> Result<Vec<u8>, String> {
+    pub fn synthesize_question(&self, spoken_text: &str, sid: i32) -> Result<Vec<u8>, String> {
+        let sid = validate_voice_id(sid)?;
         let clean_text = strip_game_markup(spoken_text);
         if clean_text.trim().is_empty() {
             return Err("The spoken version is empty after formatting tags are removed.".into());
         }
 
         let generation = GenerationConfig {
-            sid: DEFAULT_VOICE_ID,
+            sid,
             speed: 1.0,
             silence_scale: 0.2,
             ..Default::default()
@@ -95,6 +101,16 @@ impl TtsEngine {
         let ogg = encode_mono_vorbis(audio.samples(), sample_rate)?;
         validate_mono_vorbis(&ogg, MAX_SPOKEN_SECONDS)?;
         Ok(ogg)
+    }
+}
+
+/// Checks a zero-based voice number against the speakers bundled in
+/// `voices.bin`. The UI numbers them 1-8, so the message counts from one.
+pub fn validate_voice_id(sid: i32) -> Result<i32, String> {
+    if (0..VOICE_COUNT).contains(&sid) {
+        Ok(sid)
+    } else {
+        Err("Voice number must be between 1 and 8.".into())
     }
 }
 
@@ -117,8 +133,9 @@ pub fn validate_preview_text(text: &str) -> Result<&str, String> {
 }
 
 /// Synthesizes a voice preview with the shared engine, loading it on first use.
-pub fn synthesize_preview(model_dir: &Path, text: &str) -> Result<Vec<u8>, String> {
+pub fn synthesize_preview(model_dir: &Path, text: &str, sid: i32) -> Result<Vec<u8>, String> {
     let text = validate_preview_text(text)?;
+    let sid = validate_voice_id(sid)?;
     let engine = PREVIEW_ENGINE.get_or_init(|| Mutex::new(None));
     let mut engine = engine
         .lock()
@@ -129,7 +146,21 @@ pub fn synthesize_preview(model_dir: &Path, text: &str) -> Result<Vec<u8>, Strin
     engine
         .as_ref()
         .expect("the preview engine was just loaded")
-        .synthesize_question(text)
+        .synthesize_question(text, sid)
+}
+
+/// Runs [`synthesize_preview`] on the blocking thread pool. Model loading and
+/// ONNX inference take seconds, so they must never run on the async runtime or
+/// they freeze every other command (and the UI that waits on them). The
+/// engine's mutex serializes concurrent previews.
+pub async fn synthesize_preview_async(
+    model_dir: PathBuf,
+    text: String,
+    sid: i32,
+) -> Result<Vec<u8>, String> {
+    tauri::async_runtime::spawn_blocking(move || synthesize_preview(&model_dir, &text, sid))
+        .await
+        .map_err(|error| format!("The voice preview stopped unexpectedly: {error}"))?
 }
 
 /// Writes the preview Ogg into the launcher data folder, replacing the last
@@ -249,6 +280,19 @@ mod tests {
     }
 
     #[test]
+    fn voice_numbers_are_limited_to_the_bundled_speakers() {
+        for sid in 0..VOICE_COUNT {
+            assert_eq!(validate_voice_id(sid).unwrap(), sid);
+        }
+        assert_eq!(
+            validate_voice_id(VOICE_COUNT).unwrap_err(),
+            "Voice number must be between 1 and 8."
+        );
+        assert!(validate_voice_id(-1).is_err());
+        assert!(validate_voice_id(i32::MAX).is_err());
+    }
+
+    #[test]
     fn preview_text_is_trimmed_and_capped() {
         assert_eq!(
             validate_preview_text("  Hello there  ").unwrap(),
@@ -291,7 +335,7 @@ mod tests {
             PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("resources/kitten-nano-en-v0_1-fp16");
         let engine = TtsEngine::load(&model_dir).unwrap();
         let audio = engine
-            .synthesize_question("Which answer is correct? The green one.")
+            .synthesize_question("Which answer is correct? The green one.", DEFAULT_VOICE_ID)
             .unwrap();
         validate_mono_vorbis(&audio, MAX_SPOKEN_SECONDS).unwrap();
     }

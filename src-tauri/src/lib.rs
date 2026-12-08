@@ -71,6 +71,7 @@ async fn apply_question_pack(
     path: String,
     pack: modding::QuestionPack,
     mode: Option<String>,
+    sid: Option<i32>,
 ) -> Result<modding::InstallStatus, String> {
     if !INSTALLER_READY {
         return Err(
@@ -87,6 +88,7 @@ async fn apply_question_pack(
         }
     };
 
+    let sid = tts::validate_voice_id(sid.unwrap_or(tts::DEFAULT_VOICE_ID))?;
     let app_data = app_data_dir(&app)?;
     let model_dir = tts_model_dir(&app)?;
 
@@ -109,7 +111,7 @@ async fn apply_question_pack(
         let total = pack.questions.len() as u32;
         for (index, prompt) in pack.questions.iter().enumerate() {
             let spoken = modding::spoken_text(prompt);
-            audio.insert(prompt.id.clone(), engine.synthesize_question(&spoken)?);
+            audio.insert(prompt.id.clone(), engine.synthesize_question(&spoken, sid)?);
             progress(InstallProgress {
                 stage: "synthesize",
                 current: index as u32 + 1,
@@ -133,6 +135,7 @@ async fn apply_test_question(
     source_pack_id: String,
     source_pack_name: String,
     prompt: modding::Prompt,
+    sid: Option<i32>,
 ) -> Result<modding::InstallStatus, String> {
     if !TEST_INSTALL_READY {
         return Err(
@@ -141,6 +144,7 @@ async fn apply_test_question(
         );
     }
 
+    let sid = tts::validate_voice_id(sid.unwrap_or(tts::DEFAULT_VOICE_ID))?;
     let app_data = app_data_dir(&app)?;
     let model_dir = tts_model_dir(&app)?;
 
@@ -160,7 +164,7 @@ async fn apply_test_question(
             total: 1,
         });
         let spoken = modding::spoken_text(&prompt);
-        let audio = engine.synthesize_question(&spoken)?;
+        let audio = engine.synthesize_question(&spoken, sid)?;
         progress(InstallProgress {
             stage: "synthesize",
             current: 1,
@@ -181,19 +185,21 @@ async fn apply_test_question(
 }
 
 /// Synthesizes the offline voice reading `text` and returns the absolute path
-/// of the Ogg file the UI plays through the `asset:` protocol.
+/// of the Ogg file the UI plays through the `asset:` protocol. `sid` is the
+/// zero-based speaker number (0-7); the UI labels them "Voice 1" to "Voice 8".
 #[tauri::command]
-async fn preview_voice(app: AppHandle, text: String) -> Result<String, String> {
+async fn preview_voice(app: AppHandle, text: String, sid: Option<i32>) -> Result<String, String> {
     let app_data = app_data_dir(&app)?;
     let model_dir = tts_model_dir(&app)?;
+    let sid = sid.unwrap_or(tts::DEFAULT_VOICE_ID);
 
-    tauri::async_runtime::spawn_blocking(move || {
-        let ogg = tts::synthesize_preview(&model_dir, &text)?;
-        let path = tts::write_preview(&app_data, &ogg)?;
-        Ok(path.to_string_lossy().into_owned())
-    })
-    .await
-    .map_err(|error| format!("The voice preview stopped unexpectedly: {error}"))?
+    // Model loading and ONNX inference are CPU-bound for seconds, so they run
+    // on the blocking pool; doing them inline would stall the whole runtime.
+    let ogg = tts::synthesize_preview_async(model_dir, text, sid).await?;
+    let path = tauri::async_runtime::spawn_blocking(move || tts::write_preview(&app_data, &ogg))
+        .await
+        .map_err(|error| format!("The voice preview stopped unexpectedly: {error}"))??;
+    Ok(path.to_string_lossy().into_owned())
 }
 
 #[tauri::command]
@@ -236,6 +242,7 @@ async fn apply_ptb_pack(
     app: AppHandle,
     path: String,
     pack: ptb::PtbPack,
+    sid: Option<i32>,
 ) -> Result<ptb::PtbInstallStatus, String> {
     if !PTB_INSTALL_READY {
         return Err(
@@ -244,6 +251,7 @@ async fn apply_ptb_pack(
         );
     }
 
+    let sid = tts::validate_voice_id(sid.unwrap_or(tts::DEFAULT_VOICE_ID))?;
     let app_data = app_data_dir(&app)?;
     let model_dir = tts_model_dir(&app)?;
 
@@ -266,7 +274,7 @@ async fn apply_ptb_pack(
         let total = pack.prompts.len() as u32;
         for (index, prompt) in pack.prompts.iter().enumerate() {
             let spoken = ptb::spoken_text(prompt);
-            audio.insert(prompt.id.clone(), engine.synthesize_question(&spoken)?);
+            audio.insert(prompt.id.clone(), engine.synthesize_question(&spoken, sid)?);
             progress(InstallProgress {
                 stage: "synthesize",
                 current: index as u32 + 1,
@@ -284,6 +292,7 @@ async fn apply_ptb_pack_replace(
     app: AppHandle,
     path: String,
     pack: ptb::PtbPack,
+    sid: Option<i32>,
 ) -> Result<ptb::PtbInstallStatus, String> {
     if !PTB_INSTALL_READY {
         return Err(
@@ -292,6 +301,7 @@ async fn apply_ptb_pack_replace(
         );
     }
 
+    let sid = tts::validate_voice_id(sid.unwrap_or(tts::DEFAULT_VOICE_ID))?;
     let app_data = app_data_dir(&app)?;
     let model_dir = tts_model_dir(&app)?;
 
@@ -314,7 +324,7 @@ async fn apply_ptb_pack_replace(
         let total = pack.prompts.len() as u32;
         for (index, prompt) in pack.prompts.iter().enumerate() {
             let spoken = ptb::spoken_text(prompt);
-            audio.insert(prompt.id.clone(), engine.synthesize_question(&spoken)?);
+            audio.insert(prompt.id.clone(), engine.synthesize_question(&spoken, sid)?);
             progress(InstallProgress {
                 stage: "synthesize",
                 current: index as u32 + 1,
@@ -585,7 +595,9 @@ mod tts_install_smoke_tests {
         let spoken = modding::spoken_text(&pack.questions[0]);
         let audio: modding::PromptAudioMap = [(
             pack.questions[0].id.clone(),
-            engine.synthesize_question(&spoken).unwrap(),
+            engine
+                .synthesize_question(&spoken, tts::DEFAULT_VOICE_ID)
+                .unwrap(),
         )]
         .into_iter()
         .collect();
@@ -661,7 +673,9 @@ mod tts_install_smoke_tests {
             Path::new(env!("CARGO_MANIFEST_DIR")).join("resources/kitten-nano-en-v0_1-fp16");
         let engine = tts::TtsEngine::load(&model_dir).unwrap();
         let spoken = modding::spoken_text(prompt);
-        let audio = engine.synthesize_question(&spoken).unwrap();
+        let audio = engine
+            .synthesize_question(&spoken, tts::DEFAULT_VOICE_ID)
+            .unwrap();
 
         let app_data = temp.path().join("launcher-data");
         let installed = modding::apply_test_question(

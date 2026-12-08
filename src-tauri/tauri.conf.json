@@ -13,11 +13,9 @@
     "windows": [
       {
         "title": "Jackbox Studio",
-        "width": 1260,
-        "height": 820,
-        "minWidth": 880,
-        "minHeight": 560,
-        "resizable": true,
+        "width": 1240,
+        "height": 716,
+        "resizable": false,
         "decorations": false,
         "transparent": true,
         "fullscreen": false

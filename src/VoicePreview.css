@@ -1,0 +1,116 @@
+/* Voice preview: the quiet play button plus the eight-voice chooser beside it.
+   Kept in its own file so the editor styles stay untouched. */
+
+.voice-preview {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.voice-preview-play {
+  min-width: 0;
+}
+
+.voice-preview-picker {
+  padding: 0 10px;
+  gap: 6px;
+  letter-spacing: 0.01em;
+}
+
+.voice-preview-caret {
+  color: var(--cream-dim);
+  font-size: 10px;
+  line-height: 1;
+  transform: translateY(1px);
+  transition: transform 130ms ease;
+}
+
+.voice-preview-picker[aria-expanded='true'] {
+  color: var(--cream);
+  background: rgba(246, 234, 216, 0.09);
+  border-color: rgba(246, 234, 216, 0.26);
+}
+
+.voice-preview-picker[aria-expanded='true'] .voice-preview-caret {
+  transform: translateY(1px) rotate(180deg);
+}
+
+.voice-preview-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  width: 208px;
+  max-width: calc(100vw - 32px);
+  padding: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #251527 0%, #1b0f1d 100%);
+  box-shadow: 0 22px 44px -24px rgba(0, 0, 0, 0.95);
+}
+
+.voice-preview-menu-head {
+  padding: 2px 4px 7px;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.voice-preview-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+}
+
+.voice-preview-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--cream-dim);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition:
+    background 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.voice-preview-option:hover {
+  color: var(--cream);
+  background: rgba(246, 234, 216, 0.07);
+  border-color: rgba(246, 234, 216, 0.16);
+}
+
+.voice-preview-option:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 1px;
+}
+
+.voice-preview-option.is-selected {
+  color: var(--lime);
+  background: var(--lime-soft);
+  border-color: rgba(201, 247, 91, 0.32);
+}
+
+.voice-preview-option-name {
+  white-space: nowrap;
+}
+
+.voice-preview-check {
+  color: var(--lime);
+  font-size: 10px;
+  line-height: 1;
+}

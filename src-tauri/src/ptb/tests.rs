@@ -1239,7 +1239,9 @@ fn generated_speech_installs_and_restores_on_a_temporary_game_copy() {
     for source in &pack.prompts {
         audio.insert(
             source.id.clone(),
-            engine.synthesize_question(&spoken_text(source)).unwrap(),
+            engine
+                .synthesize_question(&spoken_text(source), crate::tts::DEFAULT_VOICE_ID)
+                .unwrap(),
         );
     }
 

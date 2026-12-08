@@ -9,6 +9,7 @@ import type { ActionStatus, InstallMode } from './GameActionCard'
 import { PtbGameMark, Tmp2GameMark } from './icons/GameMarks'
 import TitleBar from './TitleBar'
 import VoicePreviewButton from './VoicePreviewButton'
+import { readChosenSid } from './voiceSettings'
 import './App.css'
 
 type Choice = { text: string; correct: boolean }
@@ -700,6 +701,7 @@ function App() {
         path: game.gameRoot,
         pack,
         mode: tmp2InstallMode,
+        sid: readChosenSid(),
       })
       setGame(status)
       setNotice(
@@ -737,6 +739,7 @@ function App() {
         sourcePackId: pack.packId,
         sourcePackName: pack.name,
         prompt: selectedQuestion,
+        sid: readChosenSid(),
       })
       setGame(status)
       setNotice(
