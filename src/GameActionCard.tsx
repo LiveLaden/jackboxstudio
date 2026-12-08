@@ -77,79 +77,74 @@ export default function GameActionCard({
         </span>
       </div>
 
-      <div className="action-packs">
-        <div className="action-packs-head">
-          <span className="path-label">PACK</span>
-          <div className="action-packs-actions">
-            <button
-              className="button button-quiet action-quick-button"
-              onClick={onLoadPack}
-              disabled={busy}
-            >
-              Load pack
-            </button>
-            <button
-              className="button button-quiet action-quick-button"
-              onClick={onDefaultPack}
-              disabled={busy}
-            >
-              Default pack
-            </button>
+      <div className="action-setup">
+        <div className="action-packs">
+          <div className="action-packs-head">
+            <span className="path-label">PACK</span>
+            <div className="action-packs-actions">
+              <button
+                className="button button-quiet action-quick-button"
+                onClick={onLoadPack}
+                disabled={busy}
+              >
+                Load pack
+              </button>
+              <button
+                className="button button-quiet action-quick-button"
+                onClick={onDefaultPack}
+                disabled={busy}
+              >
+                Default pack
+              </button>
+            </div>
           </div>
-        </div>
 
-        {visibleRecents.length > 0 && (
-          <div className="pack-cards" aria-label="Packs">
-            {visibleRecents.map((entry) => {
-              const selected = entry.packId === packId
-              return (
-                <button
-                  key={entry.packId || entry.path}
-                  type="button"
-                  aria-pressed={selected}
-                  className={`pack-card${selected ? ' is-selected' : ''}`}
-                  title={entry.path || undefined}
-                  disabled={busy}
-                  onClick={() => {
-                    if (!selected && entry.path) onLoadRecentPack(entry.path)
-                  }}
-                >
-                  <span className="pack-card-copy">
-                    <span className="pack-card-name">
-                      {entry.name.trim() || 'Untitled pack'}
-                    </span>
-                    {typeof entry.count === 'number' && (
-                      <span className="pack-card-count">
-                        {entry.count} {entry.count === 1 ? 'prompt' : 'prompts'}
+          {visibleRecents.length > 0 && (
+            <div className="pack-cards" aria-label="Packs">
+              {visibleRecents.map((entry) => {
+                const selected = entry.packId === packId
+                return (
+                  <button
+                    key={entry.packId || entry.path}
+                    type="button"
+                    aria-pressed={selected}
+                    className={`pack-card${selected ? ' is-selected' : ''}`}
+                    title={entry.path || undefined}
+                    disabled={busy}
+                    onClick={() => {
+                      if (!selected && entry.path) onLoadRecentPack(entry.path)
+                    }}
+                  >
+                    <span className="pack-card-copy">
+                      <span className="pack-card-name">
+                        {entry.name.trim() || 'Untitled pack'}
                       </span>
+                      {typeof entry.count === 'number' && (
+                        <span className="pack-card-count">
+                          {entry.count} {entry.count === 1 ? 'prompt' : 'prompts'}
+                        </span>
+                      )}
+                    </span>
+                    {selected && (
+                      <span className="pack-card-check" aria-hidden="true">✓</span>
                     )}
-                  </span>
-                  {selected && (
-                    <span className="pack-card-check" aria-hidden="true">✓</span>
-                  )}
-                </button>
-              )
-            })}
-          </div>
-        )}
+                  </button>
+                )
+              })}
+            </div>
+          )}
 
-        {onChooseGame && (
-          <button className="text-button action-choose-game" onClick={onChooseGame} disabled={busy}>
-            Choose game folder
-          </button>
-        )}
-      </div>
-
-      {mods && (
-        <div className="action-mods">
-          <div className="action-mods-label path-label">MODS</div>
-          {mods}
+          {onChooseGame && (
+            <button className="text-button action-choose-game" onClick={onChooseGame} disabled={busy}>
+              Choose game folder
+            </button>
+          )}
         </div>
-      )}
 
-      <div className="action-mode">
-        <div className="action-mode-head">
-          <span className="path-label">INSTALL MODE</span>
+        <div className="action-mode">
+          <div className="action-mode-head">
+            <span className="path-label">INSTALL MODE</span>
+          </div>
           <div className="install-mode-switch" role="group" aria-label="Install mode">
             <button
               type="button"
@@ -170,9 +165,16 @@ export default function GameActionCard({
               {appendLabel}
             </button>
           </div>
+          <div className="action-mode-hint">{modeHint}</div>
         </div>
-        <div className="action-mode-hint">{modeHint}</div>
       </div>
+
+      {mods && (
+        <div className="action-mods">
+          <div className="action-mods-label path-label">MODS</div>
+          {mods}
+        </div>
+      )}
 
       <div className="action-play-row">
         <button className="button button-primary action-play" onClick={onPlay} disabled={busy}>

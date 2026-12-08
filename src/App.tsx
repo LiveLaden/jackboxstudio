@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { invoke, isTauri } from '@tauri-apps/api/core'
 import { listen } from '@tauri-apps/api/event'
 import { open, save } from '@tauri-apps/plugin-dialog'
@@ -1168,6 +1169,7 @@ function App() {
             onDefaultPack={loadDefaultPack}
             recentPacks={recentPacks}
             onLoadRecentPack={(path) => void loadPackAtPath(path)}
+            mods={<Tmp2ExtendedTimers busy={busy} onNotice={setNotice} />}
           />
         )}
           </>
@@ -1312,6 +1314,121 @@ function PromptEditor({
   )
 }
 
+/**
+ * TMP2's own save-data mod: switch the game to its predefined longer timers.
+ * The save file is backed up before the first write, so restore stays available.
+ */
+function Tmp2ExtendedTimers({
+  busy,
+  onNotice,
+}: {
+  busy: boolean
+  onNotice: (message: string) => void
+}) {
+  const desktop = isTauri()
+  const [enabled, setEnabled] = useState<boolean | null>(null)
+  const [backup, setBackup] = useState(false)
+  const [working, setWorking] = useState(false)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (!desktop) return
+    let disposed = false
+    void invoke<boolean>('mods_tmp2_extended_timers')
+      .then((value) => {
+        if (disposed) return
+        setEnabled(value)
+        setError('')
+      })
+      .catch((caught) => {
+        if (disposed) return
+        setEnabled(null)
+        setError(caught instanceof Error ? caught.message : String(caught))
+      })
+    void invoke<boolean>('mods_tmp2_timer_backup_available')
+      .then((available) => {
+        if (!disposed) setBackup(available)
+      })
+      .catch(() => {
+        if (!disposed) setBackup(false)
+      })
+    return () => {
+      disposed = true
+    }
+  }, [desktop])
+
+  async function toggle() {
+    if (enabled === null) return
+    const next = !enabled
+    setWorking(true)
+    try {
+      await invoke('mods_set_tmp2_extended_timers', { enabled: next })
+      const [value, available] = await Promise.all([
+        invoke<boolean>('mods_tmp2_extended_timers'),
+        invoke<boolean>('mods_tmp2_timer_backup_available'),
+      ])
+      setEnabled(value)
+      setBackup(available)
+      setError('')
+      onNotice(value ? 'Extended timers on.' : 'Extended timers off.')
+    } catch (caught) {
+      onNotice(caught instanceof Error ? caught.message : String(caught))
+    } finally {
+      setWorking(false)
+    }
+  }
+
+  async function restore() {
+    const confirmed = window.confirm(
+      'Restore the original TMP2 save file?\n\nThe launcher checks its backup before writing it back.',
+    )
+    if (!confirmed) return
+    setWorking(true)
+    try {
+      await invoke('mods_restore_tmp2_extended_timers')
+      const [value, available] = await Promise.all([
+        invoke<boolean>('mods_tmp2_extended_timers'),
+        invoke<boolean>('mods_tmp2_timer_backup_available'),
+      ])
+      setEnabled(value)
+      setBackup(available)
+      setError('')
+      onNotice('Original TMP2 save data restored.')
+    } catch (caught) {
+      onNotice(caught instanceof Error ? caught.message : String(caught))
+    } finally {
+      setWorking(false)
+    }
+  }
+
+  return (
+    <div className="action-mods-row">
+      <button
+        type="button"
+        role="switch"
+        className="action-switch"
+        aria-checked={enabled === true}
+        onClick={() => void toggle()}
+        disabled={!desktop || enabled === null || working || busy}
+      >
+        <span className="action-switch-track" aria-hidden="true">
+          <span className="action-switch-thumb" />
+        </span>
+        <span className="action-switch-label">Extended timers</span>
+        <span className="action-switch-state">
+          {!desktop ? 'Desktop only' : enabled === null ? '–' : enabled ? 'ON' : 'OFF'}
+        </span>
+      </button>
+      {backup && (
+        <button className="text-button" onClick={() => void restore()} disabled={working || busy}>
+          Restore original
+        </button>
+      )}
+      {error && <div className="ptb-mod-error">{error}</div>}
+    </div>
+  )
+}
+
 function InstallPage({
   packId,
   game,
@@ -1324,6 +1441,7 @@ function InstallPage({
   onDefaultPack,
   recentPacks,
   onLoadRecentPack,
+  mods,
 }: {
   packId: string
   game: InstallStatus | null
@@ -1336,6 +1454,7 @@ function InstallPage({
   onDefaultPack: () => void
   recentPacks: RecentPack[]
   onLoadRecentPack: (path: string) => void
+  mods?: ReactNode
 }) {
   const badge = game?.testMode
     ? { label: 'TEST ACTIVE', on: true }
@@ -1368,6 +1487,7 @@ function InstallPage({
             ? 'Your questions replace the built-in trivia pool. Restoring the original file brings the built-in questions back.'
             : 'Your questions join the built-in trivia pool and the original questions stay.'
         }
+        mods={mods}
         playLabel="Play Trivia Murder Party 2"
         onPlay={onPlay}
       />
