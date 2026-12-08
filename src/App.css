@@ -2288,32 +2288,11 @@ summary:focus-visible {
   cursor: not-allowed;
 }
 
-.pack-picker-current,
-.pack-picker-static {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
-.pack-picker-static {
-  padding: 0 2px;
-}
-
-.pack-picker-current strong,
-.pack-picker-static strong {
-  overflow: hidden;
-  color: var(--cream);
+.pack-picker-label {
+  color: var(--cream-dim);
   font-size: 10.5px;
-  font-weight: 650;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pack-picker-current small,
-.pack-picker-static small {
-  color: var(--muted);
-  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
 }
 
 .pack-picker-caret {
@@ -2365,7 +2344,7 @@ summary:focus-visible {
   gap: 8px;
   width: 100%;
   min-height: 28px;
-  padding: 0 9px;
+  padding: 7px 9px;
   border: 1px solid transparent;
   border-radius: 7px;
   background: transparent;
@@ -2399,11 +2378,28 @@ summary:focus-visible {
   border-color: rgba(201, 247, 91, 0.32);
 }
 
+.pack-picker-option-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
 .pack-picker-option-name {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.pack-picker-option-count {
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 500;
+}
+
+.pack-picker-option.is-selected .pack-picker-option-count {
+  color: var(--cream-dim);
 }
 
 .pack-picker-check {
@@ -2532,6 +2528,7 @@ summary:focus-visible {
 
 .action-choose-game {
   flex: 0 0 auto;
+  justify-self: start;
 }
 
 /* Optional extra block in the action card (Push the Button mods). */

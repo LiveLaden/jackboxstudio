@@ -2,13 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { RecentPack } from './recentPacks'
 
-/** One condensed status line inside the action card. */
-export type ActionStatus = {
-  done: boolean
-  title: string
-  detail: string
-}
-
 export type InstallMode = 'replace' | 'append'
 
 type GameActionCardProps = {
@@ -18,10 +11,8 @@ type GameActionCardProps = {
   /** Game mark shown in the header tile. */
   mark: ReactNode
   badge: { label: string; on: boolean }
-  packName: string
   /** The current draft's package ID, matched against recent entries to show the selection. */
   packId: string
-  packDetail: string
   busy: boolean
   onLoadPack: () => void
   onDefaultPack: () => void
@@ -29,7 +20,6 @@ type GameActionCardProps = {
   recentPacks: RecentPack[]
   /** Loads a recent pack from the path it was remembered at. */
   onLoadRecentPack: (path: string) => void
-  status: ActionStatus[]
   /** Shown as a small link when no game folder is connected yet. */
   onChooseGame?: () => void
   mode: InstallMode
@@ -45,23 +35,20 @@ type GameActionCardProps = {
 
 /**
  * The shared game action card used by both games: game header, a pack picker,
- * condensed status, install mode and a single play button. Install, restore
- * and progress stay on the question pack pages.
+ * install mode and a single play button. Install, restore and progress stay on
+ * the question pack pages.
  */
 export default function GameActionCard({
   kicker,
   gameName,
   mark,
   badge,
-  packName,
   packId,
-  packDetail,
   busy,
   onLoadPack,
   onDefaultPack,
   recentPacks,
   onLoadRecentPack,
-  status,
   onChooseGame,
   mode,
   onModeChange,
@@ -142,7 +129,7 @@ export default function GameActionCard({
           </div>
         </div>
 
-        {hasRecents ? (
+        {hasRecents && (
           <div className="pack-picker" ref={recentRoot}>
             <button
               type="button"
@@ -153,10 +140,7 @@ export default function GameActionCard({
               aria-expanded={recentOpen}
               aria-label="Choose a pack"
             >
-              <span className="pack-picker-current">
-                <strong>{packName.trim() || 'Untitled question pack'}</strong>
-                <small>{packDetail}</small>
-              </span>
+              <span className="pack-picker-label">Choose pack</span>
               <span className="pack-picker-caret" aria-hidden="true">▾</span>
             </button>
             {recentOpen && (
@@ -175,8 +159,15 @@ export default function GameActionCard({
                         title={entry.path || undefined}
                         onClick={() => chooseRecent(entry)}
                       >
-                        <span className="pack-picker-option-name">
-                          {entry.name.trim() || 'Untitled pack'}
+                        <span className="pack-picker-option-copy">
+                          <span className="pack-picker-option-name">
+                            {entry.name.trim() || 'Untitled pack'}
+                          </span>
+                          {typeof entry.count === 'number' && (
+                            <span className="pack-picker-option-count">
+                              {entry.count} {entry.count === 1 ? 'prompt' : 'prompts'}
+                            </span>
+                          )}
                         </span>
                         {selected && (
                           <span className="pack-picker-check" aria-hidden="true">✓</span>
@@ -188,26 +179,8 @@ export default function GameActionCard({
               </div>
             )}
           </div>
-        ) : (
-          <div className="pack-picker-static">
-            <strong>{packName.trim() || 'Untitled question pack'}</strong>
-            <small>{packDetail}</small>
-          </div>
         )}
-      </div>
 
-      <div className="install-state action-state">
-        {status.map((item) => (
-          <div className="state-item" key={item.title}>
-            <span className={item.done ? 'state-check' : 'state-idle'}>
-              {item.done ? '✓' : '—'}
-            </span>
-            <span>
-              <strong>{item.title}</strong>
-              <small>{item.detail}</small>
-            </span>
-          </div>
-        ))}
         {onChooseGame && (
           <button className="text-button action-choose-game" onClick={onChooseGame} disabled={busy}>
             Choose game folder

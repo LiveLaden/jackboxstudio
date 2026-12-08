@@ -5,7 +5,7 @@ import { open, save } from '@tauri-apps/plugin-dialog'
 import PtbApp from './ptb/PtbApp'
 import PtbMods from './ptb/PtbMods'
 import GameActionCard from './GameActionCard'
-import type { ActionStatus, InstallMode } from './GameActionCard'
+import type { InstallMode } from './GameActionCard'
 import { PtbGameMark, Tmp2GameMark } from './icons/GameMarks'
 import TrashIcon from './icons/Trash'
 import TitleBar from './TitleBar'
@@ -68,28 +68,16 @@ const starterPack: QuestionPack = {
   questions: [],
 }
 
-/** The built-in sample pack, mirroring examples/test-question.tmp2pack. */
+/** A fresh empty draft for "Default pack"; no sample questions ship. */
 function defaultPack(): QuestionPack {
   return {
     format: 'tmp2-question-pack',
     version: 1,
     game: 'trivia-murder-party-2',
-    packId: 'tmp2-studio-test-pack',
-    name: 'Can You See This Question?',
-    author: 'Jackbox Studio',
-    questions: [
-      {
-        id: 'test-question-001',
-        text: 'This is a test question. Which answer should be correct?',
-        questionAudio: 'This is a test question. Which answer should be correct?',
-        choices: [
-          { text: 'This is the correct test answer', correct: true },
-          { text: 'Incorrect answer two', correct: false },
-          { text: 'Incorrect answer three', correct: false },
-          { text: 'Incorrect answer four', correct: false },
-        ],
-      },
-    ],
+    packId: crypto.randomUUID(),
+    name: 'Untitled question pack',
+    author: '',
+    questions: [],
   }
 }
 
@@ -438,7 +426,11 @@ function App() {
    */
   const [recentPacks, setRecentPacks] = useState<RecentPack[]>(() =>
     pack.questions.length
-      ? seedRecentPack('tmp2', { name: pack.name, packId: pack.packId })
+      ? seedRecentPack('tmp2', {
+          name: pack.name,
+          packId: pack.packId,
+          count: pack.questions.length,
+        })
       : getRecentPacks('tmp2'),
   )
   const selectedQuestion = pack.questions.find((item) => item.id === selectedId)
@@ -584,7 +576,12 @@ function App() {
         if (!path) return
         await invoke('save_question_pack', { path, pack })
         setRecentPacks(
-          rememberPack('tmp2', { name: pack.name, packId: pack.packId, path }),
+          rememberPack('tmp2', {
+            name: pack.name,
+            packId: pack.packId,
+            path,
+            count: pack.questions.length,
+          }),
         )
       } else {
         const blob = new Blob([JSON.stringify(pack, null, 2)], { type: 'application/json' })
@@ -614,7 +611,12 @@ function App() {
     setSelectedId(imported.questions[0]?.id ?? null)
     if (path) {
       setRecentPacks(
-        rememberPack('tmp2', { name: imported.name, packId: imported.packId, path }),
+        rememberPack('tmp2', {
+          name: imported.name,
+          packId: imported.packId,
+          path,
+          count: imported.questions.length,
+        }),
       )
     }
     setNotice(`Loaded ${imported.questions.length} question${imported.questions.length === 1 ? '' : 's'}.`)
@@ -633,9 +635,14 @@ function App() {
     setPack(next)
     setSelectedId(next.questions[0]?.id ?? null)
     setRecentPacks(
-      rememberPack('tmp2', { name: next.name, packId: next.packId, path: '' }),
+      rememberPack('tmp2', {
+        name: next.name,
+        packId: next.packId,
+        path: '',
+        count: next.questions.length,
+      }),
     )
-    setNotice('Loaded the default pack: Can You See This Question?')
+    setNotice('Started an empty question pack.')
   }
 
   /** Reads a pack file from disk and loads it; shared by the dialog and recents. */
@@ -1150,9 +1157,7 @@ function App() {
           </div>
         ) : (
           <InstallPage
-            packName={pack.name}
             packId={pack.packId}
-            questionCount={pack.questions.length}
             game={game}
             busy={busy}
             mode={tmp2InstallMode}
@@ -1308,9 +1313,7 @@ function PromptEditor({
 }
 
 function InstallPage({
-  packName,
   packId,
-  questionCount,
   game,
   busy,
   mode,
@@ -1322,9 +1325,7 @@ function InstallPage({
   recentPacks,
   onLoadRecentPack,
 }: {
-  packName: string
   packId: string
-  questionCount: number
   game: InstallStatus | null
   busy: boolean
   mode: InstallMode
@@ -1336,46 +1337,6 @@ function InstallPage({
   recentPacks: RecentPack[]
   onLoadRecentPack: (path: string) => void
 }) {
-  const status: ActionStatus[] = []
-  if (game) {
-    status.push({
-      done: true,
-      title: 'Game files found',
-      detail: `${game.questionCount.toLocaleString()} questions in the bank`,
-    })
-    if (game.testMode) {
-      status.push({
-        done: true,
-        title: 'Test question is live',
-        detail: '24 copies of one question · end the test to restore',
-      })
-    } else if (game.needsAttention) {
-      status.push({
-        done: false,
-        title: 'Needs attention',
-        detail: game.warnings[0] ?? 'Review the backup under Question pack',
-      })
-    } else if (game.installed) {
-      status.push({
-        done: true,
-        title: `${game.packName ?? 'Custom pack'} is applied`,
-        detail: `${game.managedQuestionCount} custom question${game.managedQuestionCount === 1 ? '' : 's'}`,
-      })
-    } else {
-      status.push({
-        done: false,
-        title: 'No pack applied',
-        detail: 'Your game is currently unchanged',
-      })
-    }
-  } else {
-    status.push({
-      done: false,
-      title: 'Game folder needed',
-      detail: 'Choose the game folder to continue',
-    })
-  }
-
   const badge = game?.testMode
     ? { label: 'TEST ACTIVE', on: true }
     : game?.installed
@@ -1391,15 +1352,12 @@ function InstallPage({
         gameName="Trivia Murder Party 2"
         mark={<Tmp2GameMark />}
         badge={badge}
-        packName={packName}
         packId={packId}
-        packDetail={`${questionCount} question${questionCount === 1 ? '' : 's'} loaded from this device`}
         busy={busy}
         onLoadPack={onLoadPack}
         onDefaultPack={onDefaultPack}
         recentPacks={recentPacks}
         onLoadRecentPack={onLoadRecentPack}
-        status={status}
         onChooseGame={game ? undefined : onChooseGame}
         mode={mode}
         onModeChange={onModeChange}

@@ -175,66 +175,6 @@ export function starterPack(): PtbPack {
   }
 }
 
-/** Copies of each test prompt per pool and difficulty in the test pack. */
-export const TEST_PACK_REPEATS = 20
-
-/** Suffixes for the easy/medium/hard variants of each test prompt. */
-const DIFFICULTY_SLUGS = ['easy', 'medium', 'hard'] as const
-
-/**
- * A ready-made pack with valid prompts in every pool and every difficulty, so
- * the editor, the append install and the replace-pool install can be tested
- * immediately. Each prompt is repeated TEST_PACK_REPEATS times per difficulty
- * (with unique IDs) so the test prompts dominate the in-game random draw
- * against the 150+ vanilla prompts per pool; Restore removes all copies at
- * once. Replace mode needs all three difficulties in every covered pool, and
- * this pack covers all four pools, so it is always safe to replace with.
- * Stable IDs keep it recognizable across reloads.
- */
-export function testPack(): PtbPack {
-  const basePrompts: Pick<PtbPrompt, 'kind' | 'text' | 'decoys'>[] = [
-    {
-      kind: 'writing',
-      text: 'TEST QUESTION 123: Finish this thought:',
-      decoys: ['TEST decoy one', 'TEST decoy two', 'TEST decoy three'],
-    },
-    {
-      kind: 'drawing',
-      text: 'TEST PROMPT: draw anything at all:',
-      decoys: ['TEST drawing one', 'TEST drawing two', 'TEST drawing three'],
-    },
-    {
-      kind: 'rating',
-      text: 'TEST QUESTION: this is a test rating prompt (1 2 3):',
-      decoys: ['TEST answer one', 'TEST answer two', 'TEST answer three'],
-    },
-    {
-      kind: 'morality',
-      text: 'This is a TEST morality question (1 2 3). You pick:',
-      decoys: ['TEST choice one', 'TEST choice two', 'TEST choice three'],
-    },
-  ]
-  return {
-    format: PACK_FORMAT,
-    version: PACK_VERSION,
-    game: GAME_ID,
-    packId: 'ptb-studio-test-pack',
-    name: 'PTB TEST PACK — obvious test prompts',
-    author: 'Jackbox Studio',
-    prompts: basePrompts.flatMap((base) =>
-      DIFFICULTY_SLUGS.flatMap((level, difficulty) =>
-        Array.from({ length: TEST_PACK_REPEATS }, (_, index) => ({
-          id: `ptb-test-${base.kind}-${level}-${String(index + 1).padStart(2, '0')}`,
-          kind: base.kind,
-          difficulty,
-          text: base.text,
-          decoys: [...base.decoys],
-        })),
-      ),
-    ),
-  }
-}
-
 export function promptIssues(prompt: PtbPrompt): PromptIssue[] {
   const issues: PromptIssue[] = []
   const meta = POOL_META[prompt.kind]
@@ -426,12 +366,12 @@ export function toWirePack(pack: PtbPack): PtbPack {
 export function readSavedPack(): PtbPack {
   try {
     const saved = localStorage.getItem(STORAGE_KEY)
-    // A saved draft always wins; the test pack is only the first-run default.
-    if (!saved) return testPack()
+    // A saved draft always wins; a fresh empty draft is the first-run default.
+    if (!saved) return starterPack()
     const parsed: unknown = JSON.parse(saved)
-    return isPtbPack(parsed) ? normalizePack(parsed) : testPack()
+    return isPtbPack(parsed) ? normalizePack(parsed) : starterPack()
   } catch {
-    return testPack()
+    return starterPack()
   }
 }
 

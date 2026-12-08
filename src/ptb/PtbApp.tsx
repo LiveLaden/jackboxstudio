@@ -7,7 +7,6 @@ import PtbMark from './PtbMark'
 import PtbPromptEditor from './PtbPromptEditor'
 import { PtbActionMods } from './PtbMods'
 import GameActionCard from '../GameActionCard'
-import type { ActionStatus } from '../GameActionCard'
 import { PtbGameMark } from '../icons/GameMarks'
 import {
   MAX_PACK_PROMPTS,
@@ -20,7 +19,7 @@ import {
   promptSummary,
   readSavedPack,
   savePack,
-  testPack,
+  starterPack,
   toWirePack,
   validatePack,
 } from './types'
@@ -77,7 +76,11 @@ function PtbApp({ view = 'pack' }: { view?: 'pack' | 'action' }) {
    */
   const [recentPacks, setRecentPacks] = useState<RecentPack[]>(() =>
     pack.prompts.length
-      ? seedRecentPack('ptb', { name: pack.name, packId: pack.packId })
+      ? seedRecentPack('ptb', {
+          name: pack.name,
+          packId: pack.packId,
+          count: pack.prompts.length,
+        })
       : getRecentPacks('ptb'),
   )
   const importInput = useRef<HTMLInputElement>(null)
@@ -115,41 +118,6 @@ function PtbApp({ view = 'pack' }: { view?: 'pack' | 'action' }) {
         .filter((prompt) => prompt.kind === selectedPrompt.kind)
         .findIndex((prompt) => prompt.id === selectedPrompt.id)
     : 0
-
-  const actionStatus: ActionStatus[] = []
-  if (game) {
-    const totalInGame = PTB_KINDS.reduce((total, kind) => total + game.perTypeCounts[kind], 0)
-    actionStatus.push({
-      done: true,
-      title: 'Game files found',
-      detail: `${totalInGame.toLocaleString()} prompts in the bank · ${game.customCount} custom`,
-    })
-    if (game.needsAttention) {
-      actionStatus.push({
-        done: false,
-        title: 'Needs attention',
-        detail: game.warnings[0] ?? 'Review the backup under Question pack',
-      })
-    } else if (game.installed) {
-      actionStatus.push({
-        done: true,
-        title: `${game.packName ?? 'Custom pack'} is applied`,
-        detail: `${game.customCount} custom prompt${game.customCount === 1 ? '' : 's'}`,
-      })
-    } else {
-      actionStatus.push({
-        done: false,
-        title: 'No pack applied',
-        detail: 'Your game is currently unchanged',
-      })
-    }
-  } else {
-    actionStatus.push({
-      done: false,
-      title: 'Game folder needed',
-      detail: gameError || 'Choose the game folder to continue',
-    })
-  }
 
   const actionBadge = game?.needsAttention
     ? { label: 'ATTENTION', on: false }
@@ -323,7 +291,12 @@ function PtbApp({ view = 'pack' }: { view?: 'pack' | 'action' }) {
     setSelectedId(imported.prompts[0]?.id ?? null)
     if (path) {
       setRecentPacks(
-        rememberPack('ptb', { name: imported.name, packId: imported.packId, path }),
+        rememberPack('ptb', {
+          name: imported.name,
+          packId: imported.packId,
+          path,
+          count: imported.prompts.length,
+        }),
       )
     }
     setNotice(
@@ -331,37 +304,28 @@ function PtbApp({ view = 'pack' }: { view?: 'pack' | 'action' }) {
     )
   }
 
-  function loadTestPack() {
-    if (
-      !window.confirm(
-        'Replace the current draft with the test pack? Your current prompts will be overwritten.',
-      )
-    ) {
-      return
-    }
-    const next = testPack()
-    setPack(next)
-    setSelectedId(next.prompts[0]?.id ?? null)
-    setNotice('Loaded the test pack. Every pool and difficulty is covered, ready to install.')
-  }
-
-  /** Pack section default: the same built-in test pack, confirmed only over a non-empty draft. */
+  /** Pack section default: a fresh empty draft, confirmed only over a non-empty draft. */
   function loadDefaultPack() {
     if (
       pack.prompts.length &&
       !window.confirm(
-        'Replace the current draft with the default test pack? Your current prompts will be overwritten.',
+        'Start a new empty prompt pack? Your current prompts will be overwritten.',
       )
     ) {
       return
     }
-    const next = testPack()
+    const next = starterPack()
     setPack(next)
     setSelectedId(next.prompts[0]?.id ?? null)
     setRecentPacks(
-      rememberPack('ptb', { name: next.name, packId: next.packId, path: '' }),
+      rememberPack('ptb', {
+        name: next.name,
+        packId: next.packId,
+        path: '',
+        count: next.prompts.length,
+      }),
     )
-    setNotice('Loaded the default test pack. Every pool and difficulty is covered, ready to install.')
+    setNotice('Started an empty prompt pack.')
   }
 
   /** Reads a pack file from disk and loads it; shared by the dialog and recents. */
@@ -429,7 +393,12 @@ function PtbApp({ view = 'pack' }: { view?: 'pack' | 'action' }) {
         if (!path) return
         await invoke('save_ptb_pack', { path, pack: wirePack })
         setRecentPacks(
-          rememberPack('ptb', { name: pack.name, packId: pack.packId, path }),
+          rememberPack('ptb', {
+            name: pack.name,
+            packId: pack.packId,
+            path,
+            count: pack.prompts.length,
+          }),
         )
       } else {
         const blob = new Blob([JSON.stringify(wirePack, null, 2)], {
@@ -570,15 +539,6 @@ function PtbApp({ view = 'pack' }: { view?: 'pack' | 'action' }) {
         </div>
         {view === 'pack' && (
           <div className="topbar-actions">
-            <button
-              className="button button-quiet"
-              onClick={loadTestPack}
-              disabled={busy}
-              title="Replace the current draft with a ready-made test pack"
-            >
-              <span className="button-glyph">✦</span>
-              Load test pack
-            </button>
             <button className="button button-quiet" onClick={() => void choosePack()} disabled={busy}>
               <span className="button-glyph">↥</span>
               Load pack
@@ -605,15 +565,12 @@ function PtbApp({ view = 'pack' }: { view?: 'pack' | 'action' }) {
             gameName="Push the Button"
             mark={<PtbGameMark />}
             badge={actionBadge}
-            packName={pack.name}
             packId={pack.packId}
-            packDetail={`${pack.prompts.length} prompt${pack.prompts.length === 1 ? '' : 's'} loaded from this device`}
             busy={busy}
             onLoadPack={() => void choosePack()}
             onDefaultPack={loadDefaultPack}
             recentPacks={recentPacks}
             onLoadRecentPack={(path) => void loadPackAtPath(path)}
-            status={actionStatus}
             onChooseGame={game ? undefined : () => void chooseGameFolder()}
             mode={installMode}
             onModeChange={setInstallMode}

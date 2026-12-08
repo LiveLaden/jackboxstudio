@@ -10,6 +10,8 @@ export type RecentPack = {
   packId: string
   path: string
   savedAt: number
+  /** Prompts in the pack. Absent on entries stored before this was recorded. */
+  count?: number
 }
 
 /** Keeps the picker short; the newest entry always sits at the top. */
@@ -26,7 +28,8 @@ function isRecentPack(value: unknown): value is RecentPack {
     typeof entry.name === 'string' &&
     typeof entry.packId === 'string' &&
     typeof entry.path === 'string' &&
-    typeof entry.savedAt === 'number'
+    typeof entry.savedAt === 'number' &&
+    (entry.count === undefined || typeof entry.count === 'number')
   )
 }
 
@@ -68,6 +71,7 @@ export function rememberPack(
     packId: entry.packId,
     path: entry.path,
     savedAt: entry.savedAt ?? Date.now(),
+    count: entry.count,
   }
   return writeRecentPacks(game, [next, ...rest].slice(0, MAX_RECENT_PACKS))
 }
@@ -79,18 +83,33 @@ export function rememberPack(
  */
 export function seedRecentPack(
   game: RecentPackGame,
-  entry: { name: string; packId: string },
+  entry: { name: string; packId: string; count: number },
 ): RecentPack[] {
   const list = getRecentPacks(game)
-  if (!entry.packId || list.some((item) => item.packId === entry.packId)) {
-    return list
+  if (!entry.packId) return list
+  const existing = list.find((item) => item.packId === entry.packId)
+  if (existing) {
+    // Fill in a count missing from older stored entries without reordering.
+    if (typeof existing.count === 'number') return list
+    return writeRecentPacks(
+      game,
+      list.map((item) =>
+        item.packId === entry.packId ? { ...item, count: entry.count } : item,
+      ),
+    )
   }
   return writeRecentPacks(
     game,
-    [{ name: entry.name, packId: entry.packId, path: '', savedAt: Date.now() }, ...list].slice(
-      0,
-      MAX_RECENT_PACKS,
-    ),
+    [
+      {
+        name: entry.name,
+        packId: entry.packId,
+        path: '',
+        savedAt: Date.now(),
+        count: entry.count,
+      },
+      ...list,
+    ].slice(0, MAX_RECENT_PACKS),
   )
 }
 
