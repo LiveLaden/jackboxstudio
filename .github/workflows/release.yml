@@ -66,5 +66,6 @@ jobs:
           tagName: v__VERSION__
           releaseName: "Jackbox Studio v__VERSION__"
           releaseBody: "See the assets below to download and install this version."
-          releaseDraft: false
+          releaseDraft: true
           prerelease: false
+          updaterJsonPreferNsis: true
