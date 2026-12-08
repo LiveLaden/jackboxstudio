@@ -4,6 +4,7 @@ use std::{
     num::{NonZeroU8, NonZeroU32},
     path::{Path, PathBuf},
     sync::{Mutex, OnceLock},
+    time::Instant,
 };
 
 use sherpa_onnx::{
@@ -75,6 +76,17 @@ impl TtsEngine {
     }
 
     pub fn synthesize_question(&self, spoken_text: &str, sid: i32) -> Result<Vec<u8>, String> {
+        self.synthesize_question_inner(spoken_text, sid, false)
+    }
+
+    /// Same synthesis as [`Self::synthesize_question`], with an opt-in trail of
+    /// stage timings on stderr for the voice preview's diagnostics.
+    fn synthesize_question_inner(
+        &self,
+        spoken_text: &str,
+        sid: i32,
+        trace: bool,
+    ) -> Result<Vec<u8>, String> {
         let sid = validate_voice_id(sid)?;
         let clean_text = strip_game_markup(spoken_text);
         if clean_text.trim().is_empty() {
@@ -87,6 +99,7 @@ impl TtsEngine {
             silence_scale: 0.2,
             ..Default::default()
         };
+        let synth_started = Instant::now();
         let audio = self
             .inner
             .generate_with_config(
@@ -95,11 +108,33 @@ impl TtsEngine {
                 Some(|_samples: &[f32], _progress: f32| true),
             )
             .ok_or_else(|| "Speech generation failed.".to_string())?;
+        if trace {
+            eprintln!(
+                "[voice-preview] synthesis done ms={} samples={}",
+                synth_started.elapsed().as_millis(),
+                audio.samples().len()
+            );
+        }
 
         let sample_rate = u32::try_from(audio.sample_rate())
             .map_err(|_| "Speech generator returned an invalid sample rate.".to_string())?;
+        let encode_started = Instant::now();
         let ogg = encode_mono_vorbis(audio.samples(), sample_rate)?;
+        if trace {
+            eprintln!(
+                "[voice-preview] vorbis encode done ms={} bytes={}",
+                encode_started.elapsed().as_millis(),
+                ogg.len()
+            );
+        }
+        let validate_started = Instant::now();
         validate_mono_vorbis(&ogg, MAX_SPOKEN_SECONDS)?;
+        if trace {
+            eprintln!(
+                "[voice-preview] validate done ms={}",
+                validate_started.elapsed().as_millis()
+            );
+        }
         Ok(ogg)
     }
 }
@@ -141,12 +176,18 @@ pub fn synthesize_preview(model_dir: &Path, text: &str, sid: i32) -> Result<Vec<
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
     if engine.is_none() {
-        *engine = Some(TtsEngine::load(model_dir)?);
+        let load_started = Instant::now();
+        let loaded = TtsEngine::load(model_dir)?;
+        eprintln!(
+            "[voice-preview] engine load done ms={}",
+            load_started.elapsed().as_millis()
+        );
+        *engine = Some(loaded);
     }
     engine
         .as_ref()
         .expect("the preview engine was just loaded")
-        .synthesize_question(text, sid)
+        .synthesize_question_inner(text, sid, true)
 }
 
 /// Runs [`synthesize_preview`] on the blocking thread pool. Model loading and

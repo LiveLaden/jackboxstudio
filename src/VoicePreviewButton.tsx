@@ -19,15 +19,18 @@ function stopPlayback() {
 }
 
 /** `play()` can stay pending forever if the media pipeline stalls. */
+class PlayTimeoutError extends Error {}
+
 function playWithTimeout(element: HTMLAudioElement): Promise<void> {
   return new Promise((resolve, reject) => {
     const timer = window.setTimeout(
-      () => reject(new Error('The voice preview did not start playing. Try again.')),
+      () => reject(new PlayTimeoutError('Voice preview timed out while starting playback.')),
       15_000,
     )
     element.play().then(
       () => {
         window.clearTimeout(timer)
+        console.log('[voice-preview] play resolved')
         resolve()
       },
       (error: unknown) => {
@@ -136,7 +139,9 @@ export default function VoicePreviewButton({ text, onError }: Props) {
     setPlaying(false)
     setBusy(true)
     try {
+      console.log('[voice-preview] invoke sent', { length: text.length, sid })
       const path = await invoke<string>('preview_voice', { text, sid })
+      console.log('[voice-preview] invoke resolved', path)
       if (!mounted.current) return
       const element = sharedPlayer()
       // A fresh query string keeps the webview from replaying cached audio.
@@ -145,7 +150,11 @@ export default function VoicePreviewButton({ text, onError }: Props) {
       await playWithTimeout(element)
       if (mounted.current) setPlaying(true)
     } catch (error) {
-      onError(error instanceof Error ? error.message : String(error))
+      if (error instanceof PlayTimeoutError) {
+        onError('Voice preview timed out while starting playback.')
+      } else {
+        onError(error instanceof Error ? error.message : String(error))
+      }
     } finally {
       if (mounted.current) setBusy(false)
     }

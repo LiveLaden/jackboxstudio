@@ -10,6 +10,7 @@ use std::{
     fs,
     path::Path,
     path::PathBuf,
+    time::Instant,
 };
 use tauri::{AppHandle, Emitter, Manager, path::BaseDirectory};
 
@@ -189,16 +190,34 @@ async fn apply_test_question(
 /// zero-based speaker number (0-7); the UI labels them "Voice 1" to "Voice 8".
 #[tauri::command]
 async fn preview_voice(app: AppHandle, text: String, sid: Option<i32>) -> Result<String, String> {
+    let received_at = Instant::now();
+    let char_count = text.chars().count();
     let app_data = app_data_dir(&app)?;
     let model_dir = tts_model_dir(&app)?;
     let sid = sid.unwrap_or(tts::DEFAULT_VOICE_ID);
+    eprintln!("[voice-preview] command received chars={char_count} sid={sid}");
 
     // Model loading and ONNX inference are CPU-bound for seconds, so they run
     // on the blocking pool; doing them inline would stall the whole runtime.
+    eprintln!("[voice-preview] before spawn_blocking synthesize");
+    let synth_started = Instant::now();
     let ogg = tts::synthesize_preview_async(model_dir, text, sid).await?;
+    eprintln!(
+        "[voice-preview] after spawn_blocking synthesize resolved ms={}",
+        synth_started.elapsed().as_millis()
+    );
+    let ogg_bytes = ogg.len();
+    let write_started = Instant::now();
     let path = tauri::async_runtime::spawn_blocking(move || tts::write_preview(&app_data, &ogg))
         .await
         .map_err(|error| format!("The voice preview stopped unexpectedly: {error}"))??;
+    eprintln!(
+        "[voice-preview] write_preview done path={} bytes={} ms={} total_ms={}",
+        path.display(),
+        ogg_bytes,
+        write_started.elapsed().as_millis(),
+        received_at.elapsed().as_millis()
+    );
     Ok(path.to_string_lossy().into_owned())
 }
 
