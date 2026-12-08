@@ -11,7 +11,7 @@ import TrashIcon from './icons/Trash'
 import TitleBar from './TitleBar'
 import VoicePreviewButton from './VoicePreviewButton'
 import { readChosenSid } from './voiceSettings'
-import { getRecentPacks, rememberPack } from './recentPacks'
+import { getRecentPacks, rememberPack, seedRecentPack } from './recentPacks'
 import type { RecentPack } from './recentPacks'
 import './App.css'
 
@@ -431,8 +431,16 @@ function App() {
   /** Latest `tmp2-install-progress` event, cleared when the work ends. */
   const [installProgress, setInstallProgress] = useState<InstallProgressEvent | null>(null)
   const importInput = useRef<HTMLInputElement>(null)
-  /** Saved/loaded packs shown in the action card picker, newest first. */
-  const [recentPacks, setRecentPacks] = useState<RecentPack[]>(() => getRecentPacks('tmp2'))
+  /**
+   * Saved/loaded packs shown in the action card picker, newest first. The
+   * restored draft is seeded in too, so the picker highlights it on startup
+   * even when it was never saved or loaded from a file on this device.
+   */
+  const [recentPacks, setRecentPacks] = useState<RecentPack[]>(() =>
+    pack.questions.length
+      ? seedRecentPack('tmp2', { name: pack.name, packId: pack.packId })
+      : getRecentPacks('tmp2'),
+  )
   const selectedQuestion = pack.questions.find((item) => item.id === selectedId)
   const issues = useMemo(() => validatePack(pack), [pack])
   const readyCount = pack.questions.filter(
@@ -624,6 +632,9 @@ function App() {
     const next = defaultPack()
     setPack(next)
     setSelectedId(next.questions[0]?.id ?? null)
+    setRecentPacks(
+      rememberPack('tmp2', { name: next.name, packId: next.packId, path: '' }),
+    )
     setNotice('Loaded the default pack: Can You See This Question?')
   }
 
@@ -1140,6 +1151,7 @@ function App() {
         ) : (
           <InstallPage
             packName={pack.name}
+            packId={pack.packId}
             questionCount={pack.questions.length}
             game={game}
             busy={busy}
@@ -1297,6 +1309,7 @@ function PromptEditor({
 
 function InstallPage({
   packName,
+  packId,
   questionCount,
   game,
   busy,
@@ -1310,6 +1323,7 @@ function InstallPage({
   onLoadRecentPack,
 }: {
   packName: string
+  packId: string
   questionCount: number
   game: InstallStatus | null
   busy: boolean
@@ -1378,6 +1392,7 @@ function InstallPage({
         mark={<Tmp2GameMark />}
         badge={badge}
         packName={packName}
+        packId={packId}
         packDetail={`${questionCount} question${questionCount === 1 ? '' : 's'} loaded from this device`}
         busy={busy}
         onLoadPack={onLoadPack}

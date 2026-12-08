@@ -26,7 +26,7 @@ import {
 } from './types'
 import type { PtbInstallStatus, PtbKind, PtbPack } from './types'
 import { readChosenSid } from '../voiceSettings'
-import { getRecentPacks, rememberPack } from '../recentPacks'
+import { getRecentPacks, rememberPack, seedRecentPack } from '../recentPacks'
 import type { RecentPack } from '../recentPacks'
 import './ptb.css'
 
@@ -70,8 +70,16 @@ function PtbApp({ view = 'pack' }: { view?: 'pack' | 'action' }) {
   /** Append keeps the vanilla prompts; replace makes the pack the whole pool. Replace is the recommended default. */
   const [installMode, setInstallMode] = useState<'append' | 'replace'>('replace')
   const [collapsedPools, setCollapsedPools] = useState(readCollapsedPools)
-  /** Saved/loaded packs shown in the action card picker, newest first. */
-  const [recentPacks, setRecentPacks] = useState<RecentPack[]>(() => getRecentPacks('ptb'))
+  /**
+   * Saved/loaded packs shown in the action card picker, newest first. The
+   * restored draft is seeded in too, so the picker highlights it on startup
+   * even when it was never saved or loaded from a file on this device.
+   */
+  const [recentPacks, setRecentPacks] = useState<RecentPack[]>(() =>
+    pack.prompts.length
+      ? seedRecentPack('ptb', { name: pack.name, packId: pack.packId })
+      : getRecentPacks('ptb'),
+  )
   const importInput = useRef<HTMLInputElement>(null)
 
   const issues = useMemo(() => validatePack(pack), [pack])
@@ -337,7 +345,7 @@ function PtbApp({ view = 'pack' }: { view?: 'pack' | 'action' }) {
     setNotice('Loaded the test pack. Every pool and difficulty is covered, ready to install.')
   }
 
-  /** Quick-strip default: the same built-in test pack, confirmed only over a non-empty draft. */
+  /** Pack section default: the same built-in test pack, confirmed only over a non-empty draft. */
   function loadDefaultPack() {
     if (
       pack.prompts.length &&
@@ -350,6 +358,9 @@ function PtbApp({ view = 'pack' }: { view?: 'pack' | 'action' }) {
     const next = testPack()
     setPack(next)
     setSelectedId(next.prompts[0]?.id ?? null)
+    setRecentPacks(
+      rememberPack('ptb', { name: next.name, packId: next.packId, path: '' }),
+    )
     setNotice('Loaded the default test pack. Every pool and difficulty is covered, ready to install.')
   }
 
@@ -595,6 +606,7 @@ function PtbApp({ view = 'pack' }: { view?: 'pack' | 'action' }) {
             mark={<PtbGameMark />}
             badge={actionBadge}
             packName={pack.name}
+            packId={pack.packId}
             packDetail={`${pack.prompts.length} prompt${pack.prompts.length === 1 ? '' : 's'} loaded from this device`}
             busy={busy}
             onLoadPack={() => void choosePack()}

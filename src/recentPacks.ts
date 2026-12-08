@@ -72,6 +72,28 @@ export function rememberPack(
   return writeRecentPacks(game, [next, ...rest].slice(0, MAX_RECENT_PACKS))
 }
 
+/**
+ * Adds the draft restored from device storage when its package ID is not yet
+ * in the list, so the picker can show it as the current selection. It carries
+ * no path (it is not a file on disk yet) and existing entries keep their order.
+ */
+export function seedRecentPack(
+  game: RecentPackGame,
+  entry: { name: string; packId: string },
+): RecentPack[] {
+  const list = getRecentPacks(game)
+  if (!entry.packId || list.some((item) => item.packId === entry.packId)) {
+    return list
+  }
+  return writeRecentPacks(
+    game,
+    [{ name: entry.name, packId: entry.packId, path: '', savedAt: Date.now() }, ...list].slice(
+      0,
+      MAX_RECENT_PACKS,
+    ),
+  )
+}
+
 /** Empties one game's recents. Present for symmetry; the picker hides itself. */
 export function clearRecentPacks(game: RecentPackGame): RecentPack[] {
   return writeRecentPacks(game, [])

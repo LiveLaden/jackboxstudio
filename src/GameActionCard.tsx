@@ -19,6 +19,8 @@ type GameActionCardProps = {
   mark: ReactNode
   badge: { label: string; on: boolean }
   packName: string
+  /** The current draft's package ID, matched against recent entries to show the selection. */
+  packId: string
   packDetail: string
   busy: boolean
   onLoadPack: () => void
@@ -42,9 +44,9 @@ type GameActionCardProps = {
 }
 
 /**
- * The shared game action card used by both games: game header, quick pack
- * strip, condensed status, install mode and a single play button. Install,
- * restore and progress stay on the question pack pages.
+ * The shared game action card used by both games: game header, a pack picker,
+ * condensed status, install mode and a single play button. Install, restore
+ * and progress stay on the question pack pages.
  */
 export default function GameActionCard({
   kicker,
@@ -52,6 +54,7 @@ export default function GameActionCard({
   mark,
   badge,
   packName,
+  packId,
   packDetail,
   busy,
   onLoadPack,
@@ -70,7 +73,7 @@ export default function GameActionCard({
   onPlay,
 }: GameActionCardProps) {
   const [recentOpen, setRecentOpen] = useState(false)
-  const recentRoot = useRef<HTMLSpanElement | null>(null)
+  const recentRoot = useRef<HTMLDivElement | null>(null)
 
   // Close the recents popover on an outside click or Escape, like the voice picker.
   useEffect(() => {
@@ -93,6 +96,17 @@ export default function GameActionCard({
 
   // The picker only exists when there is something to show.
   const hasRecents = recentPacks.length > 0
+  // A path-less entry is the restored or default draft; only keep it while it
+  // is the current selection, so it never becomes a dead menu row.
+  const visibleRecents = recentPacks.filter(
+    (entry) => entry.path.length > 0 || entry.packId === packId,
+  )
+
+  function chooseRecent(entry: RecentPack) {
+    setRecentOpen(false)
+    if (entry.packId === packId || !entry.path) return
+    onLoadRecentPack(entry.path)
+  }
 
   return (
     <section className="install-card action-card">
@@ -107,68 +121,79 @@ export default function GameActionCard({
         </span>
       </div>
 
-      <div className="install-quick action-quick">
-        <span className="install-quick-label">QUICK</span>
-        <span className="install-quick-pack">
-          <span className="install-quick-pack-name">
-            <strong>{packName.trim() || 'Untitled question pack'}</strong>
-            {hasRecents && (
-              <span className="recent-packs" ref={recentRoot}>
-                <button
-                  type="button"
-                  className="recent-packs-toggle"
-                  onClick={() => setRecentOpen((open) => !open)}
-                  disabled={busy}
-                  aria-haspopup="listbox"
-                  aria-expanded={recentOpen}
-                  aria-label="Recent packs"
-                  title="Recent packs"
-                >
-                  <span aria-hidden="true">▾</span>
-                </button>
-                {recentOpen && (
-                  <div className="recent-packs-menu">
-                    <div className="recent-packs-head">Recent packs</div>
-                    <div className="recent-packs-list" role="listbox" aria-label="Recent packs">
-                      {recentPacks.map((entry) => (
-                        <button
-                          key={entry.packId || entry.path}
-                          type="button"
-                          role="option"
-                          className="recent-packs-option"
-                          title={entry.path}
-                          onClick={() => {
-                            setRecentOpen(false)
-                            onLoadRecentPack(entry.path)
-                          }}
-                        >
-                          {entry.name.trim() || 'Untitled pack'}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </span>
-            )}
-          </span>
-          <small>{packDetail}</small>
-        </span>
-        <div className="action-quick-actions">
-          <button
-            className="button button-quiet action-quick-button"
-            onClick={onLoadPack}
-            disabled={busy}
-          >
-            Load pack
-          </button>
-          <button
-            className="button button-quiet action-quick-button"
-            onClick={onDefaultPack}
-            disabled={busy}
-          >
-            Default pack
-          </button>
+      <div className="action-packs">
+        <div className="action-packs-head">
+          <span className="path-label">PACK</span>
+          <div className="action-packs-actions">
+            <button
+              className="button button-quiet action-quick-button"
+              onClick={onLoadPack}
+              disabled={busy}
+            >
+              Load pack
+            </button>
+            <button
+              className="button button-quiet action-quick-button"
+              onClick={onDefaultPack}
+              disabled={busy}
+            >
+              Default pack
+            </button>
+          </div>
         </div>
+
+        {hasRecents ? (
+          <div className="pack-picker" ref={recentRoot}>
+            <button
+              type="button"
+              className="pack-picker-trigger"
+              onClick={() => setRecentOpen((open) => !open)}
+              disabled={busy}
+              aria-haspopup="listbox"
+              aria-expanded={recentOpen}
+              aria-label="Choose a pack"
+            >
+              <span className="pack-picker-current">
+                <strong>{packName.trim() || 'Untitled question pack'}</strong>
+                <small>{packDetail}</small>
+              </span>
+              <span className="pack-picker-caret" aria-hidden="true">▾</span>
+            </button>
+            {recentOpen && (
+              <div className="pack-picker-menu">
+                <div className="pack-picker-head">Packs</div>
+                <div className="pack-picker-list" role="listbox" aria-label="Packs">
+                  {visibleRecents.map((entry) => {
+                    const selected = entry.packId === packId
+                    return (
+                      <button
+                        key={entry.packId || entry.path}
+                        type="button"
+                        role="option"
+                        aria-selected={selected}
+                        className={`pack-picker-option${selected ? ' is-selected' : ''}`}
+                        title={entry.path || undefined}
+                        onClick={() => chooseRecent(entry)}
+                      >
+                        <span className="pack-picker-option-name">
+                          {entry.name.trim() || 'Untitled pack'}
+                        </span>
+                        {selected && (
+                          <span className="pack-picker-check" aria-hidden="true">✓</span>
+                        )}
+                      </button>
+                    )
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="pack-picker-static">
+            <strong>{packName.trim() || 'Untitled question pack'}</strong>
+            <small>{packDetail}</small>
+          </div>
+        )}
       </div>
 
       <div className="install-state action-state">
