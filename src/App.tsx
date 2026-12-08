@@ -11,6 +11,8 @@ import TrashIcon from './icons/Trash'
 import TitleBar from './TitleBar'
 import VoicePreviewButton from './VoicePreviewButton'
 import { readChosenSid } from './voiceSettings'
+import { getRecentPacks, rememberPack } from './recentPacks'
+import type { RecentPack } from './recentPacks'
 import './App.css'
 
 type Choice = { text: string; correct: boolean }
@@ -429,6 +431,8 @@ function App() {
   /** Latest `tmp2-install-progress` event, cleared when the work ends. */
   const [installProgress, setInstallProgress] = useState<InstallProgressEvent | null>(null)
   const importInput = useRef<HTMLInputElement>(null)
+  /** Saved/loaded packs shown in the action card picker, newest first. */
+  const [recentPacks, setRecentPacks] = useState<RecentPack[]>(() => getRecentPacks('tmp2'))
   const selectedQuestion = pack.questions.find((item) => item.id === selectedId)
   const issues = useMemo(() => validatePack(pack), [pack])
   const readyCount = pack.questions.filter(
@@ -571,6 +575,9 @@ function App() {
         })
         if (!path) return
         await invoke('save_question_pack', { path, pack })
+        setRecentPacks(
+          rememberPack('tmp2', { name: pack.name, packId: pack.packId, path }),
+        )
       } else {
         const blob = new Blob([JSON.stringify(pack, null, 2)], { type: 'application/json' })
         const url = URL.createObjectURL(blob)
@@ -586,7 +593,7 @@ function App() {
     }
   }
 
-  function acceptImported(value: unknown) {
+  function acceptImported(value: unknown, path?: string) {
     if (!isPack(value)) {
       setNotice('That file is not a supported TMP2 question pack.')
       return
@@ -597,6 +604,11 @@ function App() {
     const imported = normalizePack(value)
     setPack(imported)
     setSelectedId(imported.questions[0]?.id ?? null)
+    if (path) {
+      setRecentPacks(
+        rememberPack('tmp2', { name: imported.name, packId: imported.packId, path }),
+      )
+    }
     setNotice(`Loaded ${imported.questions.length} question${imported.questions.length === 1 ? '' : 's'}.`)
   }
 
@@ -615,6 +627,19 @@ function App() {
     setNotice('Loaded the default pack: Can You See This Question?')
   }
 
+  /** Reads a pack file from disk and loads it; shared by the dialog and recents. */
+  async function loadPackAtPath(path: string) {
+    try {
+      setBusy(true)
+      const imported = await invoke<QuestionPack>('load_question_pack', { path })
+      acceptImported(imported, path)
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : String(error))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function choosePack() {
     if (!isTauri()) {
       importInput.current?.click()
@@ -627,13 +652,9 @@ function App() {
         filters: [{ name: 'TMP2 question pack', extensions: ['tmp2pack', 'json'] }],
       })
       if (!path || Array.isArray(path)) return
-      setBusy(true)
-      const imported = await invoke<QuestionPack>('load_question_pack', { path })
-      acceptImported(imported)
+      await loadPackAtPath(path)
     } catch (error) {
       setNotice(error instanceof Error ? error.message : String(error))
-    } finally {
-      setBusy(false)
     }
   }
 
@@ -1128,6 +1149,8 @@ function App() {
             onPlay={() => void playTmp2()}
             onLoadPack={() => void choosePack()}
             onDefaultPack={loadDefaultPack}
+            recentPacks={recentPacks}
+            onLoadRecentPack={(path) => void loadPackAtPath(path)}
           />
         )}
           </>
@@ -1283,6 +1306,8 @@ function InstallPage({
   onPlay,
   onLoadPack,
   onDefaultPack,
+  recentPacks,
+  onLoadRecentPack,
 }: {
   packName: string
   questionCount: number
@@ -1294,6 +1319,8 @@ function InstallPage({
   onPlay: () => void
   onLoadPack: () => void
   onDefaultPack: () => void
+  recentPacks: RecentPack[]
+  onLoadRecentPack: (path: string) => void
 }) {
   const status: ActionStatus[] = []
   if (game) {
@@ -1355,6 +1382,8 @@ function InstallPage({
         busy={busy}
         onLoadPack={onLoadPack}
         onDefaultPack={onDefaultPack}
+        recentPacks={recentPacks}
+        onLoadRecentPack={onLoadRecentPack}
         status={status}
         onChooseGame={game ? undefined : onChooseGame}
         mode={mode}

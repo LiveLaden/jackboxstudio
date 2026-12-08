@@ -2215,6 +2215,130 @@ summary:focus-visible {
   font-size: 9px;
 }
 
+.install-quick-pack-name {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.install-quick-pack-name strong {
+  min-width: 0;
+}
+
+/* Recent packs picker: a quiet caret beside the name that opens a name list. */
+.recent-packs {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.recent-packs-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 9px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    color 120ms ease,
+    background 120ms ease,
+    border-color 120ms ease;
+}
+
+.recent-packs-toggle:hover {
+  color: var(--cream);
+  background: rgba(246, 234, 216, 0.07);
+  border-color: rgba(246, 234, 216, 0.16);
+}
+
+.recent-packs-toggle:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 1px;
+}
+
+.recent-packs-toggle[aria-expanded='true'] {
+  color: var(--cream);
+  background: rgba(246, 234, 216, 0.09);
+  border-color: rgba(246, 234, 216, 0.26);
+}
+
+.recent-packs-toggle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.recent-packs-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  width: 212px;
+  max-width: calc(100vw - 32px);
+  padding: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #251527 0%, #1b0f1d 100%);
+  box-shadow: 0 22px 44px -24px rgba(0, 0, 0, 0.95);
+}
+
+.recent-packs-head {
+  padding: 2px 4px 7px;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.recent-packs-list {
+  display: grid;
+  gap: 3px;
+}
+
+.recent-packs-option {
+  display: block;
+  width: 100%;
+  min-height: 28px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--cream-dim);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-align: left;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition:
+    background 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.recent-packs-option:hover {
+  color: var(--cream);
+  background: rgba(246, 234, 216, 0.07);
+  border-color: rgba(246, 234, 216, 0.16);
+}
+
+.recent-packs-option:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 1px;
+}
+
 .install-quick .text-button {
   margin-left: auto;
   flex: 0 0 auto;

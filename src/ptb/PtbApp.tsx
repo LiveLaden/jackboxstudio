@@ -26,6 +26,8 @@ import {
 } from './types'
 import type { PtbInstallStatus, PtbKind, PtbPack } from './types'
 import { readChosenSid } from '../voiceSettings'
+import { getRecentPacks, rememberPack } from '../recentPacks'
+import type { RecentPack } from '../recentPacks'
 import './ptb.css'
 
 // Mirrors PTB_INSTALL_READY in src-tauri/src/lib.rs. Flip both together.
@@ -68,6 +70,8 @@ function PtbApp({ view = 'pack' }: { view?: 'pack' | 'action' }) {
   /** Append keeps the vanilla prompts; replace makes the pack the whole pool. Replace is the recommended default. */
   const [installMode, setInstallMode] = useState<'append' | 'replace'>('replace')
   const [collapsedPools, setCollapsedPools] = useState(readCollapsedPools)
+  /** Saved/loaded packs shown in the action card picker, newest first. */
+  const [recentPacks, setRecentPacks] = useState<RecentPack[]>(() => getRecentPacks('ptb'))
   const importInput = useRef<HTMLInputElement>(null)
 
   const issues = useMemo(() => validatePack(pack), [pack])
@@ -293,7 +297,7 @@ function PtbApp({ view = 'pack' }: { view?: 'pack' | 'action' }) {
     if (selectedId === id) setSelectedId(null)
   }
 
-  function acceptImported(value: unknown) {
+  function acceptImported(value: unknown, path?: string) {
     if (!isPtbPack(value)) {
       setNotice('That file is not a supported Push the Button prompt pack.')
       return
@@ -309,6 +313,11 @@ function PtbApp({ view = 'pack' }: { view?: 'pack' | 'action' }) {
     const imported = normalizePack(value)
     setPack(imported)
     setSelectedId(imported.prompts[0]?.id ?? null)
+    if (path) {
+      setRecentPacks(
+        rememberPack('ptb', { name: imported.name, packId: imported.packId, path }),
+      )
+    }
     setNotice(
       `Loaded ${imported.prompts.length} prompt${imported.prompts.length === 1 ? '' : 's'}.`,
     )
@@ -344,6 +353,19 @@ function PtbApp({ view = 'pack' }: { view?: 'pack' | 'action' }) {
     setNotice('Loaded the default test pack. Every pool and difficulty is covered, ready to install.')
   }
 
+  /** Reads a pack file from disk and loads it; shared by the dialog and recents. */
+  async function loadPackAtPath(path: string) {
+    try {
+      setBusy(true)
+      const imported = await invoke<PtbPack>('load_ptb_pack', { path })
+      acceptImported(imported, path)
+    } catch (error) {
+      setNotice(error instanceof Error ? error.message : String(error))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function choosePack() {
     if (!isTauri()) {
       importInput.current?.click()
@@ -356,13 +378,9 @@ function PtbApp({ view = 'pack' }: { view?: 'pack' | 'action' }) {
         filters: [{ name: 'Push the Button prompt pack', extensions: ['ptbpack', 'json'] }],
       })
       if (!path || Array.isArray(path)) return
-      setBusy(true)
-      const imported = await invoke<PtbPack>('load_ptb_pack', { path })
-      acceptImported(imported)
+      await loadPackAtPath(path)
     } catch (error) {
       setNotice(error instanceof Error ? error.message : String(error))
-    } finally {
-      setBusy(false)
     }
   }
 
@@ -399,6 +417,9 @@ function PtbApp({ view = 'pack' }: { view?: 'pack' | 'action' }) {
         })
         if (!path) return
         await invoke('save_ptb_pack', { path, pack: wirePack })
+        setRecentPacks(
+          rememberPack('ptb', { name: pack.name, packId: pack.packId, path }),
+        )
       } else {
         const blob = new Blob([JSON.stringify(wirePack, null, 2)], {
           type: 'application/json',
@@ -578,6 +599,8 @@ function PtbApp({ view = 'pack' }: { view?: 'pack' | 'action' }) {
             busy={busy}
             onLoadPack={() => void choosePack()}
             onDefaultPack={loadDefaultPack}
+            recentPacks={recentPacks}
+            onLoadRecentPack={(path) => void loadPackAtPath(path)}
             status={actionStatus}
             onChooseGame={game ? undefined : () => void chooseGameFolder()}
             mode={installMode}

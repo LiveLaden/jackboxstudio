@@ -1,4 +1,6 @@
+import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import type { RecentPack } from './recentPacks'
 
 /** One condensed status line inside the action card. */
 export type ActionStatus = {
@@ -21,6 +23,10 @@ type GameActionCardProps = {
   busy: boolean
   onLoadPack: () => void
   onDefaultPack: () => void
+  /** Saved/loaded packs for this game, newest first. Empty hides the picker. */
+  recentPacks: RecentPack[]
+  /** Loads a recent pack from the path it was remembered at. */
+  onLoadRecentPack: (path: string) => void
   status: ActionStatus[]
   /** Shown as a small link when no game folder is connected yet. */
   onChooseGame?: () => void
@@ -50,6 +56,8 @@ export default function GameActionCard({
   busy,
   onLoadPack,
   onDefaultPack,
+  recentPacks,
+  onLoadRecentPack,
   status,
   onChooseGame,
   mode,
@@ -61,6 +69,31 @@ export default function GameActionCard({
   playLabel,
   onPlay,
 }: GameActionCardProps) {
+  const [recentOpen, setRecentOpen] = useState(false)
+  const recentRoot = useRef<HTMLSpanElement | null>(null)
+
+  // Close the recents popover on an outside click or Escape, like the voice picker.
+  useEffect(() => {
+    if (!recentOpen) return
+    const onPointerDown = (event: PointerEvent) => {
+      if (recentRoot.current && !recentRoot.current.contains(event.target as Node)) {
+        setRecentOpen(false)
+      }
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setRecentOpen(false)
+    }
+    window.addEventListener('pointerdown', onPointerDown)
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown)
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [recentOpen])
+
+  // The picker only exists when there is something to show.
+  const hasRecents = recentPacks.length > 0
+
   return (
     <section className="install-card action-card">
       <div className="install-card-header">
@@ -77,7 +110,47 @@ export default function GameActionCard({
       <div className="install-quick action-quick">
         <span className="install-quick-label">QUICK</span>
         <span className="install-quick-pack">
-          <strong>{packName.trim() || 'Untitled question pack'}</strong>
+          <span className="install-quick-pack-name">
+            <strong>{packName.trim() || 'Untitled question pack'}</strong>
+            {hasRecents && (
+              <span className="recent-packs" ref={recentRoot}>
+                <button
+                  type="button"
+                  className="recent-packs-toggle"
+                  onClick={() => setRecentOpen((open) => !open)}
+                  disabled={busy}
+                  aria-haspopup="listbox"
+                  aria-expanded={recentOpen}
+                  aria-label="Recent packs"
+                  title="Recent packs"
+                >
+                  <span aria-hidden="true">▾</span>
+                </button>
+                {recentOpen && (
+                  <div className="recent-packs-menu">
+                    <div className="recent-packs-head">Recent packs</div>
+                    <div className="recent-packs-list" role="listbox" aria-label="Recent packs">
+                      {recentPacks.map((entry) => (
+                        <button
+                          key={entry.packId || entry.path}
+                          type="button"
+                          role="option"
+                          className="recent-packs-option"
+                          title={entry.path}
+                          onClick={() => {
+                            setRecentOpen(false)
+                            onLoadRecentPack(entry.path)
+                          }}
+                        >
+                          {entry.name.trim() || 'Untitled pack'}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </span>
+            )}
+          </span>
           <small>{packDetail}</small>
         </span>
         <div className="action-quick-actions">
