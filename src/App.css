@@ -2644,6 +2644,8 @@ summary:focus-visible {
   color: var(--muted);
   font-size: 9.5px;
   line-height: 1.5;
+  /* reserve the taller hint's height so switching modes never resizes the card */
+  min-height: 43px;
 }
 
 .action-play-row {

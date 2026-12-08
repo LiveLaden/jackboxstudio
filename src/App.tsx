@@ -1484,8 +1484,8 @@ function InstallPage({
         appendLabel="Append pool"
         modeHint={
           mode === 'replace'
-            ? 'Your questions replace the built-in trivia pool. Restoring the original file brings the built-in questions back.'
-            : 'Your questions join the built-in trivia pool and the original questions stay.'
+            ? 'Replaces the built-in pool. Restore brings the original questions back.'
+            : 'Joins the built-in pool. The original questions stay.'
         }
         mods={mods}
         playLabel="Play Trivia Murder Party 2"

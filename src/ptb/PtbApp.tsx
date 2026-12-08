@@ -578,8 +578,8 @@ function PtbApp({ view = 'pack' }: { view?: 'pack' | 'action' }) {
             appendLabel="Append prompts"
             modeHint={
               installMode === 'replace'
-                ? 'Your prompts replace the covered pools. Restoring the original files brings the vanilla prompts back.'
-                : 'Your prompts join the built-in pools and the vanilla prompts stay.'
+                ? 'Replaces the covered pools. Restore brings the vanilla prompts back.'
+                : 'Joins the built-in pools. The vanilla prompts stay.'
             }
             mods={
               <PtbActionMods
