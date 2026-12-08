@@ -393,9 +393,9 @@ function UpdateControl() {
     phase.kind === 'checking'
       ? 'Checking…'
       : phase.kind === 'up-to-date'
-        ? 'Up to date'
+        ? 'App up to date'
         : phase.kind === 'failed'
-          ? 'Update failed · Retry'
+          ? 'Update check failed · Retry'
           : 'Check for updates'
 
   return (
