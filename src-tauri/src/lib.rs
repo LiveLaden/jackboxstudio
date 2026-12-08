@@ -516,8 +516,38 @@ fn tts_model_dir(app: &AppHandle) -> Result<PathBuf, String> {
         .map_err(|error| format!("Could not locate the bundled offline voice: {error}"))
 }
 
+/// The AppImage bundles GStreamer libraries but no plugins, so WebKit's audio
+/// pipeline cannot find `appsink`/`autoaudiosink` and its web process wedges
+/// (freezing voice preview); point GStreamer at the host plugin directories.
+fn ensure_system_gst_plugin_path() {
+    const SYSTEM_PLUGIN_DIRS: &str = "/usr/lib/gstreamer-1.0:/usr/lib64/gstreamer-1.0";
+
+    let existing = std::env::var("GST_PLUGIN_SYSTEM_PATH").unwrap_or_default();
+    let already_contains_dirs = existing.contains("/usr/lib/gstreamer-1.0")
+        && existing.contains("/usr/lib64/gstreamer-1.0");
+    if !already_contains_dirs {
+        let value = if existing.is_empty() {
+            SYSTEM_PLUGIN_DIRS.to_string()
+        } else {
+            format!("{SYSTEM_PLUGIN_DIRS}:{existing}")
+        };
+        // SAFETY: called on the main thread before the async runtime and any
+        // other thread exist, so no concurrent reader of the environment.
+        unsafe { std::env::set_var("GST_PLUGIN_SYSTEM_PATH", value) };
+    }
+
+    // Inherited registries can be stale inside the sandboxed AppImage mount;
+    // refreshing them avoids serving plugin entries that no longer resolve.
+    if std::env::var_os("GST_REGISTRY_UPDATE").is_none() {
+        // SAFETY: as above, single-threaded startup path.
+        unsafe { std::env::set_var("GST_REGISTRY_UPDATE", "1") };
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    ensure_system_gst_plugin_path();
+
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_process::init())
