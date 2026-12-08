@@ -2245,114 +2245,27 @@ summary:focus-visible {
   gap: 6px;
 }
 
-.pack-picker {
-  position: relative;
-}
-
-.pack-picker-trigger {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  width: 100%;
-  padding: 8px 11px;
-  border: 1px solid rgba(246, 234, 216, 0.14);
-  border-radius: 8px;
-  background: rgba(9, 4, 10, 0.4);
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition:
-    border-color 120ms ease,
-    background 120ms ease;
-}
-
-.pack-picker-trigger:hover:not(:disabled) {
-  border-color: rgba(246, 234, 216, 0.26);
-  background: rgba(9, 4, 10, 0.55);
-}
-
-.pack-picker-trigger:focus-visible {
-  outline: 2px solid var(--lime);
-  outline-offset: 2px;
-}
-
-.pack-picker-trigger[aria-expanded='true'] {
-  border-color: rgba(246, 234, 216, 0.26);
-  background: rgba(246, 234, 216, 0.06);
-}
-
-.pack-picker-trigger:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.pack-picker-label {
-  color: var(--cream-dim);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-}
-
-.pack-picker-caret {
-  flex: 0 0 auto;
-  color: var(--cream-dim);
-  font-size: 10px;
-  line-height: 1;
-  transform: translateY(1px);
-  transition: transform 130ms ease;
-}
-
-.pack-picker-trigger[aria-expanded='true'] .pack-picker-caret {
-  transform: translateY(1px) rotate(180deg);
-}
-
-.pack-picker-menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  right: 0;
-  z-index: 30;
-  padding: 8px;
-  border: 1px solid var(--line-strong);
-  border-radius: 10px;
-  background: linear-gradient(180deg, #251527 0%, #1b0f1d 100%);
-  box-shadow: 0 22px 44px -24px rgba(0, 0, 0, 0.95);
-}
-
-.pack-picker-head {
-  padding: 2px 4px 7px;
-  font-size: 8.5px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.pack-picker-list {
+/* Visible pack cards: one row per pack, the selected one holds the check. */
+.pack-cards {
   display: grid;
-  gap: 3px;
-  max-height: 260px;
+  gap: 6px;
+  max-height: 264px;
   overflow-y: auto;
+  padding-right: 2px;
 }
 
-.pack-picker-option {
+.pack-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   width: 100%;
-  min-height: 28px;
-  padding: 7px 9px;
-  border: 1px solid transparent;
-  border-radius: 7px;
-  background: transparent;
+  padding: 8px 11px;
+  border: 1px solid rgba(246, 234, 216, 0.12);
+  border-radius: 8px;
+  background: rgba(9, 4, 10, 0.35);
   color: var(--cream-dim);
   font: inherit;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
   text-align: left;
   cursor: pointer;
   transition:
@@ -2361,51 +2274,59 @@ summary:focus-visible {
     color 120ms ease;
 }
 
-.pack-picker-option:hover {
+.pack-card:hover:not(:disabled) {
+  border-color: rgba(246, 234, 216, 0.24);
+  background: rgba(246, 234, 216, 0.05);
   color: var(--cream);
-  background: rgba(246, 234, 216, 0.07);
-  border-color: rgba(246, 234, 216, 0.16);
 }
 
-.pack-picker-option:focus-visible {
+.pack-card:focus-visible {
   outline: 2px solid var(--lime);
-  outline-offset: 1px;
+  outline-offset: 2px;
 }
 
-.pack-picker-option.is-selected {
-  color: var(--lime);
-  background: var(--lime-soft);
+.pack-card:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.pack-card.is-selected {
   border-color: rgba(201, 247, 91, 0.32);
+  background: var(--lime-soft);
+  color: var(--lime);
 }
 
-.pack-picker-option-copy {
+.pack-card-copy {
   display: flex;
   flex-direction: column;
   gap: 2px;
   min-width: 0;
 }
 
-.pack-picker-option-name {
+.pack-card-name {
   min-width: 0;
   overflow: hidden;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.pack-picker-option-count {
+.pack-card-count {
   color: var(--muted);
   font-size: 9px;
   font-weight: 500;
 }
 
-.pack-picker-option.is-selected .pack-picker-option-count {
+.pack-card.is-selected .pack-card-count {
   color: var(--cream-dim);
 }
 
-.pack-picker-check {
+.pack-card-check {
   flex: 0 0 auto;
   color: var(--lime);
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1;
 }
 

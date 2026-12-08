@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { RecentPack } from './recentPacks'
 
@@ -59,41 +58,11 @@ export default function GameActionCard({
   playLabel,
   onPlay,
 }: GameActionCardProps) {
-  const [recentOpen, setRecentOpen] = useState(false)
-  const recentRoot = useRef<HTMLDivElement | null>(null)
-
-  // Close the recents popover on an outside click or Escape, like the voice picker.
-  useEffect(() => {
-    if (!recentOpen) return
-    const onPointerDown = (event: PointerEvent) => {
-      if (recentRoot.current && !recentRoot.current.contains(event.target as Node)) {
-        setRecentOpen(false)
-      }
-    }
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setRecentOpen(false)
-    }
-    window.addEventListener('pointerdown', onPointerDown)
-    window.addEventListener('keydown', onKeyDown)
-    return () => {
-      window.removeEventListener('pointerdown', onPointerDown)
-      window.removeEventListener('keydown', onKeyDown)
-    }
-  }, [recentOpen])
-
-  // The picker only exists when there is something to show.
-  const hasRecents = recentPacks.length > 0
   // A path-less entry is the restored or default draft; only keep it while it
-  // is the current selection, so it never becomes a dead menu row.
+  // is the current selection, so it never becomes a dead card.
   const visibleRecents = recentPacks.filter(
     (entry) => entry.path.length > 0 || entry.packId === packId,
   )
-
-  function chooseRecent(entry: RecentPack) {
-    setRecentOpen(false)
-    if (entry.packId === packId || !entry.path) return
-    onLoadRecentPack(entry.path)
-  }
 
   return (
     <section className="install-card action-card">
@@ -129,55 +98,38 @@ export default function GameActionCard({
           </div>
         </div>
 
-        {hasRecents && (
-          <div className="pack-picker" ref={recentRoot}>
-            <button
-              type="button"
-              className="pack-picker-trigger"
-              onClick={() => setRecentOpen((open) => !open)}
-              disabled={busy}
-              aria-haspopup="listbox"
-              aria-expanded={recentOpen}
-              aria-label="Choose a pack"
-            >
-              <span className="pack-picker-label">Choose pack</span>
-              <span className="pack-picker-caret" aria-hidden="true">▾</span>
-            </button>
-            {recentOpen && (
-              <div className="pack-picker-menu">
-                <div className="pack-picker-head">Packs</div>
-                <div className="pack-picker-list" role="listbox" aria-label="Packs">
-                  {visibleRecents.map((entry) => {
-                    const selected = entry.packId === packId
-                    return (
-                      <button
-                        key={entry.packId || entry.path}
-                        type="button"
-                        role="option"
-                        aria-selected={selected}
-                        className={`pack-picker-option${selected ? ' is-selected' : ''}`}
-                        title={entry.path || undefined}
-                        onClick={() => chooseRecent(entry)}
-                      >
-                        <span className="pack-picker-option-copy">
-                          <span className="pack-picker-option-name">
-                            {entry.name.trim() || 'Untitled pack'}
-                          </span>
-                          {typeof entry.count === 'number' && (
-                            <span className="pack-picker-option-count">
-                              {entry.count} {entry.count === 1 ? 'prompt' : 'prompts'}
-                            </span>
-                          )}
-                        </span>
-                        {selected && (
-                          <span className="pack-picker-check" aria-hidden="true">✓</span>
-                        )}
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
-            )}
+        {visibleRecents.length > 0 && (
+          <div className="pack-cards" aria-label="Packs">
+            {visibleRecents.map((entry) => {
+              const selected = entry.packId === packId
+              return (
+                <button
+                  key={entry.packId || entry.path}
+                  type="button"
+                  aria-pressed={selected}
+                  className={`pack-card${selected ? ' is-selected' : ''}`}
+                  title={entry.path || undefined}
+                  disabled={busy}
+                  onClick={() => {
+                    if (!selected && entry.path) onLoadRecentPack(entry.path)
+                  }}
+                >
+                  <span className="pack-card-copy">
+                    <span className="pack-card-name">
+                      {entry.name.trim() || 'Untitled pack'}
+                    </span>
+                    {typeof entry.count === 'number' && (
+                      <span className="pack-card-count">
+                        {entry.count} {entry.count === 1 ? 'prompt' : 'prompts'}
+                      </span>
+                    )}
+                  </span>
+                  {selected && (
+                    <span className="pack-card-check" aria-hidden="true">✓</span>
+                  )}
+                </button>
+              )
+            })}
           </div>
         )}
 
