@@ -1,0 +1,33 @@
+{
+  "format": "tmp2-question-pack",
+  "version": 1,
+  "game": "trivia-murder-party-2",
+  "packId": "tmp2-studio-test-pack",
+  "name": "Can You See This Question?",
+  "author": "Jackbox Studio",
+  "questions": [
+    {
+      "id": "test-question-001",
+      "text": "This is a test question. Which answer should be correct?",
+      "questionAudio": "This is a test question. Which answer should be correct?",
+      "choices": [
+        {
+          "text": "This is the correct test answer",
+          "correct": true
+        },
+        {
+          "text": "Incorrect answer two",
+          "correct": false
+        },
+        {
+          "text": "Incorrect answer three",
+          "correct": false
+        },
+        {
+          "text": "Incorrect answer four",
+          "correct": false
+        }
+      ]
+    }
+  ]
+}

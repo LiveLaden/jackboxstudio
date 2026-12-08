@@ -1,0 +1,108 @@
+:root {
+  color-scheme: dark;
+  font-family: var(--sans);
+  color: #f3e7d6;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  /* Backstage control-booth palette */
+  --canvas: #120a12;
+  --surface: #1a0f1b;
+  --surface-raised: #231326;
+  --surface-sunken: #0d070d;
+  --cream: #f6ead8;
+  --cream-dim: #d3c0b0;
+  --muted: #a8919e;
+  --line: rgba(246, 234, 216, 0.1);
+  --line-strong: rgba(246, 234, 216, 0.2);
+  --lime: #c9f75b;
+  --lime-bright: #ddff8a;
+  --lime-ink: #16110a;
+  --lime-soft: rgba(201, 247, 91, 0.12);
+  --amber: #f5c451;
+  --error: #ff9188;
+
+  --heading: var(--sans);
+  --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", "DejaVu Sans",
+    ui-sans-serif, sans-serif;
+  --display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua",
+    Georgia, "DejaVu Serif", serif;
+  --mono: ui-monospace, "SFMono-Regular", "Cascadia Code", "DejaVu Sans Mono",
+    "Liberation Mono", Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-width: 360px;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+
+body {
+  min-width: 360px;
+  width: 100%;
+  height: 100vh;
+  max-height: 100vh;
+  margin: 0;
+  overflow: hidden;
+  background: transparent;
+  color: var(--cream);
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+input,
+textarea {
+  caret-color: var(--lime);
+}
+
+::selection {
+  background: var(--lime);
+  color: var(--lime-ink);
+}
+
+#root {
+  height: 100vh;
+  max-height: 100vh;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(246, 234, 216, 0.22) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 99px;
+  background: rgba(246, 234, 216, 0.18);
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(201, 247, 91, 0.45);
+  background-clip: content-box;
+}

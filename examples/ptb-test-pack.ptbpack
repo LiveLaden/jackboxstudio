@@ -1,0 +1,2650 @@
+{
+  "format": "ptb-prompt-pack",
+  "version": 1,
+  "game": "push-the-button",
+  "packId": "ptb-studio-test-pack",
+  "name": "PTB TEST PACK — obvious test prompts",
+  "author": "Jackbox Studio",
+  "prompts": [
+    {
+      "id": "ptb-test-writing-easy-01",
+      "kind": "writing",
+      "difficulty": 0,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-easy-02",
+      "kind": "writing",
+      "difficulty": 0,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-easy-03",
+      "kind": "writing",
+      "difficulty": 0,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-easy-04",
+      "kind": "writing",
+      "difficulty": 0,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-easy-05",
+      "kind": "writing",
+      "difficulty": 0,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-easy-06",
+      "kind": "writing",
+      "difficulty": 0,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-easy-07",
+      "kind": "writing",
+      "difficulty": 0,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-easy-08",
+      "kind": "writing",
+      "difficulty": 0,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-easy-09",
+      "kind": "writing",
+      "difficulty": 0,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-easy-10",
+      "kind": "writing",
+      "difficulty": 0,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-easy-11",
+      "kind": "writing",
+      "difficulty": 0,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-easy-12",
+      "kind": "writing",
+      "difficulty": 0,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-easy-13",
+      "kind": "writing",
+      "difficulty": 0,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-easy-14",
+      "kind": "writing",
+      "difficulty": 0,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-easy-15",
+      "kind": "writing",
+      "difficulty": 0,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-easy-16",
+      "kind": "writing",
+      "difficulty": 0,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-easy-17",
+      "kind": "writing",
+      "difficulty": 0,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-easy-18",
+      "kind": "writing",
+      "difficulty": 0,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-easy-19",
+      "kind": "writing",
+      "difficulty": 0,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-easy-20",
+      "kind": "writing",
+      "difficulty": 0,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-medium-01",
+      "kind": "writing",
+      "difficulty": 1,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-medium-02",
+      "kind": "writing",
+      "difficulty": 1,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-medium-03",
+      "kind": "writing",
+      "difficulty": 1,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-medium-04",
+      "kind": "writing",
+      "difficulty": 1,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-medium-05",
+      "kind": "writing",
+      "difficulty": 1,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-medium-06",
+      "kind": "writing",
+      "difficulty": 1,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-medium-07",
+      "kind": "writing",
+      "difficulty": 1,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-medium-08",
+      "kind": "writing",
+      "difficulty": 1,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-medium-09",
+      "kind": "writing",
+      "difficulty": 1,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-medium-10",
+      "kind": "writing",
+      "difficulty": 1,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-medium-11",
+      "kind": "writing",
+      "difficulty": 1,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-medium-12",
+      "kind": "writing",
+      "difficulty": 1,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-medium-13",
+      "kind": "writing",
+      "difficulty": 1,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-medium-14",
+      "kind": "writing",
+      "difficulty": 1,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-medium-15",
+      "kind": "writing",
+      "difficulty": 1,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-medium-16",
+      "kind": "writing",
+      "difficulty": 1,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-medium-17",
+      "kind": "writing",
+      "difficulty": 1,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-medium-18",
+      "kind": "writing",
+      "difficulty": 1,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-medium-19",
+      "kind": "writing",
+      "difficulty": 1,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-medium-20",
+      "kind": "writing",
+      "difficulty": 1,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-hard-01",
+      "kind": "writing",
+      "difficulty": 2,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-hard-02",
+      "kind": "writing",
+      "difficulty": 2,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-hard-03",
+      "kind": "writing",
+      "difficulty": 2,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-hard-04",
+      "kind": "writing",
+      "difficulty": 2,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-hard-05",
+      "kind": "writing",
+      "difficulty": 2,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-hard-06",
+      "kind": "writing",
+      "difficulty": 2,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-hard-07",
+      "kind": "writing",
+      "difficulty": 2,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-hard-08",
+      "kind": "writing",
+      "difficulty": 2,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-hard-09",
+      "kind": "writing",
+      "difficulty": 2,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-hard-10",
+      "kind": "writing",
+      "difficulty": 2,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-hard-11",
+      "kind": "writing",
+      "difficulty": 2,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-hard-12",
+      "kind": "writing",
+      "difficulty": 2,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-hard-13",
+      "kind": "writing",
+      "difficulty": 2,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-hard-14",
+      "kind": "writing",
+      "difficulty": 2,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-hard-15",
+      "kind": "writing",
+      "difficulty": 2,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-hard-16",
+      "kind": "writing",
+      "difficulty": 2,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-hard-17",
+      "kind": "writing",
+      "difficulty": 2,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-hard-18",
+      "kind": "writing",
+      "difficulty": 2,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-hard-19",
+      "kind": "writing",
+      "difficulty": 2,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-writing-hard-20",
+      "kind": "writing",
+      "difficulty": 2,
+      "text": "TEST QUESTION 123: Finish this thought:",
+      "decoys": [
+        "TEST decoy one",
+        "TEST decoy two",
+        "TEST decoy three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-easy-01",
+      "kind": "drawing",
+      "difficulty": 0,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-easy-02",
+      "kind": "drawing",
+      "difficulty": 0,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-easy-03",
+      "kind": "drawing",
+      "difficulty": 0,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-easy-04",
+      "kind": "drawing",
+      "difficulty": 0,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-easy-05",
+      "kind": "drawing",
+      "difficulty": 0,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-easy-06",
+      "kind": "drawing",
+      "difficulty": 0,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-easy-07",
+      "kind": "drawing",
+      "difficulty": 0,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-easy-08",
+      "kind": "drawing",
+      "difficulty": 0,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-easy-09",
+      "kind": "drawing",
+      "difficulty": 0,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-easy-10",
+      "kind": "drawing",
+      "difficulty": 0,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-easy-11",
+      "kind": "drawing",
+      "difficulty": 0,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-easy-12",
+      "kind": "drawing",
+      "difficulty": 0,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-easy-13",
+      "kind": "drawing",
+      "difficulty": 0,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-easy-14",
+      "kind": "drawing",
+      "difficulty": 0,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-easy-15",
+      "kind": "drawing",
+      "difficulty": 0,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-easy-16",
+      "kind": "drawing",
+      "difficulty": 0,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-easy-17",
+      "kind": "drawing",
+      "difficulty": 0,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-easy-18",
+      "kind": "drawing",
+      "difficulty": 0,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-easy-19",
+      "kind": "drawing",
+      "difficulty": 0,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-easy-20",
+      "kind": "drawing",
+      "difficulty": 0,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-medium-01",
+      "kind": "drawing",
+      "difficulty": 1,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-medium-02",
+      "kind": "drawing",
+      "difficulty": 1,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-medium-03",
+      "kind": "drawing",
+      "difficulty": 1,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-medium-04",
+      "kind": "drawing",
+      "difficulty": 1,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-medium-05",
+      "kind": "drawing",
+      "difficulty": 1,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-medium-06",
+      "kind": "drawing",
+      "difficulty": 1,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-medium-07",
+      "kind": "drawing",
+      "difficulty": 1,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-medium-08",
+      "kind": "drawing",
+      "difficulty": 1,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-medium-09",
+      "kind": "drawing",
+      "difficulty": 1,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-medium-10",
+      "kind": "drawing",
+      "difficulty": 1,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-medium-11",
+      "kind": "drawing",
+      "difficulty": 1,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-medium-12",
+      "kind": "drawing",
+      "difficulty": 1,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-medium-13",
+      "kind": "drawing",
+      "difficulty": 1,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-medium-14",
+      "kind": "drawing",
+      "difficulty": 1,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-medium-15",
+      "kind": "drawing",
+      "difficulty": 1,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-medium-16",
+      "kind": "drawing",
+      "difficulty": 1,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-medium-17",
+      "kind": "drawing",
+      "difficulty": 1,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-medium-18",
+      "kind": "drawing",
+      "difficulty": 1,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-medium-19",
+      "kind": "drawing",
+      "difficulty": 1,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-medium-20",
+      "kind": "drawing",
+      "difficulty": 1,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-hard-01",
+      "kind": "drawing",
+      "difficulty": 2,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-hard-02",
+      "kind": "drawing",
+      "difficulty": 2,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-hard-03",
+      "kind": "drawing",
+      "difficulty": 2,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-hard-04",
+      "kind": "drawing",
+      "difficulty": 2,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-hard-05",
+      "kind": "drawing",
+      "difficulty": 2,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-hard-06",
+      "kind": "drawing",
+      "difficulty": 2,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-hard-07",
+      "kind": "drawing",
+      "difficulty": 2,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-hard-08",
+      "kind": "drawing",
+      "difficulty": 2,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-hard-09",
+      "kind": "drawing",
+      "difficulty": 2,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-hard-10",
+      "kind": "drawing",
+      "difficulty": 2,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-hard-11",
+      "kind": "drawing",
+      "difficulty": 2,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-hard-12",
+      "kind": "drawing",
+      "difficulty": 2,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-hard-13",
+      "kind": "drawing",
+      "difficulty": 2,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-hard-14",
+      "kind": "drawing",
+      "difficulty": 2,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-hard-15",
+      "kind": "drawing",
+      "difficulty": 2,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-hard-16",
+      "kind": "drawing",
+      "difficulty": 2,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-hard-17",
+      "kind": "drawing",
+      "difficulty": 2,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-hard-18",
+      "kind": "drawing",
+      "difficulty": 2,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-hard-19",
+      "kind": "drawing",
+      "difficulty": 2,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-drawing-hard-20",
+      "kind": "drawing",
+      "difficulty": 2,
+      "text": "TEST PROMPT: draw anything at all:",
+      "decoys": [
+        "TEST drawing one",
+        "TEST drawing two",
+        "TEST drawing three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-easy-01",
+      "kind": "rating",
+      "difficulty": 0,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-easy-02",
+      "kind": "rating",
+      "difficulty": 0,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-easy-03",
+      "kind": "rating",
+      "difficulty": 0,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-easy-04",
+      "kind": "rating",
+      "difficulty": 0,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-easy-05",
+      "kind": "rating",
+      "difficulty": 0,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-easy-06",
+      "kind": "rating",
+      "difficulty": 0,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-easy-07",
+      "kind": "rating",
+      "difficulty": 0,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-easy-08",
+      "kind": "rating",
+      "difficulty": 0,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-easy-09",
+      "kind": "rating",
+      "difficulty": 0,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-easy-10",
+      "kind": "rating",
+      "difficulty": 0,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-easy-11",
+      "kind": "rating",
+      "difficulty": 0,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-easy-12",
+      "kind": "rating",
+      "difficulty": 0,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-easy-13",
+      "kind": "rating",
+      "difficulty": 0,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-easy-14",
+      "kind": "rating",
+      "difficulty": 0,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-easy-15",
+      "kind": "rating",
+      "difficulty": 0,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-easy-16",
+      "kind": "rating",
+      "difficulty": 0,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-easy-17",
+      "kind": "rating",
+      "difficulty": 0,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-easy-18",
+      "kind": "rating",
+      "difficulty": 0,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-easy-19",
+      "kind": "rating",
+      "difficulty": 0,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-easy-20",
+      "kind": "rating",
+      "difficulty": 0,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-medium-01",
+      "kind": "rating",
+      "difficulty": 1,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-medium-02",
+      "kind": "rating",
+      "difficulty": 1,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-medium-03",
+      "kind": "rating",
+      "difficulty": 1,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-medium-04",
+      "kind": "rating",
+      "difficulty": 1,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-medium-05",
+      "kind": "rating",
+      "difficulty": 1,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-medium-06",
+      "kind": "rating",
+      "difficulty": 1,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-medium-07",
+      "kind": "rating",
+      "difficulty": 1,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-medium-08",
+      "kind": "rating",
+      "difficulty": 1,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-medium-09",
+      "kind": "rating",
+      "difficulty": 1,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-medium-10",
+      "kind": "rating",
+      "difficulty": 1,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-medium-11",
+      "kind": "rating",
+      "difficulty": 1,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-medium-12",
+      "kind": "rating",
+      "difficulty": 1,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-medium-13",
+      "kind": "rating",
+      "difficulty": 1,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-medium-14",
+      "kind": "rating",
+      "difficulty": 1,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-medium-15",
+      "kind": "rating",
+      "difficulty": 1,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-medium-16",
+      "kind": "rating",
+      "difficulty": 1,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-medium-17",
+      "kind": "rating",
+      "difficulty": 1,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-medium-18",
+      "kind": "rating",
+      "difficulty": 1,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-medium-19",
+      "kind": "rating",
+      "difficulty": 1,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-medium-20",
+      "kind": "rating",
+      "difficulty": 1,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-hard-01",
+      "kind": "rating",
+      "difficulty": 2,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-hard-02",
+      "kind": "rating",
+      "difficulty": 2,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-hard-03",
+      "kind": "rating",
+      "difficulty": 2,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-hard-04",
+      "kind": "rating",
+      "difficulty": 2,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-hard-05",
+      "kind": "rating",
+      "difficulty": 2,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-hard-06",
+      "kind": "rating",
+      "difficulty": 2,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-hard-07",
+      "kind": "rating",
+      "difficulty": 2,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-hard-08",
+      "kind": "rating",
+      "difficulty": 2,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-hard-09",
+      "kind": "rating",
+      "difficulty": 2,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-hard-10",
+      "kind": "rating",
+      "difficulty": 2,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-hard-11",
+      "kind": "rating",
+      "difficulty": 2,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-hard-12",
+      "kind": "rating",
+      "difficulty": 2,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-hard-13",
+      "kind": "rating",
+      "difficulty": 2,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-hard-14",
+      "kind": "rating",
+      "difficulty": 2,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-hard-15",
+      "kind": "rating",
+      "difficulty": 2,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-hard-16",
+      "kind": "rating",
+      "difficulty": 2,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-hard-17",
+      "kind": "rating",
+      "difficulty": 2,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-hard-18",
+      "kind": "rating",
+      "difficulty": 2,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-hard-19",
+      "kind": "rating",
+      "difficulty": 2,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-rating-hard-20",
+      "kind": "rating",
+      "difficulty": 2,
+      "text": "TEST QUESTION: this is a test rating prompt (1 2 3):",
+      "decoys": [
+        "TEST answer one",
+        "TEST answer two",
+        "TEST answer three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-easy-01",
+      "kind": "morality",
+      "difficulty": 0,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-easy-02",
+      "kind": "morality",
+      "difficulty": 0,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-easy-03",
+      "kind": "morality",
+      "difficulty": 0,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-easy-04",
+      "kind": "morality",
+      "difficulty": 0,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-easy-05",
+      "kind": "morality",
+      "difficulty": 0,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-easy-06",
+      "kind": "morality",
+      "difficulty": 0,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-easy-07",
+      "kind": "morality",
+      "difficulty": 0,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-easy-08",
+      "kind": "morality",
+      "difficulty": 0,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-easy-09",
+      "kind": "morality",
+      "difficulty": 0,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-easy-10",
+      "kind": "morality",
+      "difficulty": 0,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-easy-11",
+      "kind": "morality",
+      "difficulty": 0,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-easy-12",
+      "kind": "morality",
+      "difficulty": 0,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-easy-13",
+      "kind": "morality",
+      "difficulty": 0,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-easy-14",
+      "kind": "morality",
+      "difficulty": 0,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-easy-15",
+      "kind": "morality",
+      "difficulty": 0,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-easy-16",
+      "kind": "morality",
+      "difficulty": 0,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-easy-17",
+      "kind": "morality",
+      "difficulty": 0,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-easy-18",
+      "kind": "morality",
+      "difficulty": 0,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-easy-19",
+      "kind": "morality",
+      "difficulty": 0,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-easy-20",
+      "kind": "morality",
+      "difficulty": 0,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-medium-01",
+      "kind": "morality",
+      "difficulty": 1,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-medium-02",
+      "kind": "morality",
+      "difficulty": 1,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-medium-03",
+      "kind": "morality",
+      "difficulty": 1,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-medium-04",
+      "kind": "morality",
+      "difficulty": 1,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-medium-05",
+      "kind": "morality",
+      "difficulty": 1,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-medium-06",
+      "kind": "morality",
+      "difficulty": 1,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-medium-07",
+      "kind": "morality",
+      "difficulty": 1,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-medium-08",
+      "kind": "morality",
+      "difficulty": 1,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-medium-09",
+      "kind": "morality",
+      "difficulty": 1,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-medium-10",
+      "kind": "morality",
+      "difficulty": 1,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-medium-11",
+      "kind": "morality",
+      "difficulty": 1,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-medium-12",
+      "kind": "morality",
+      "difficulty": 1,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-medium-13",
+      "kind": "morality",
+      "difficulty": 1,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-medium-14",
+      "kind": "morality",
+      "difficulty": 1,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-medium-15",
+      "kind": "morality",
+      "difficulty": 1,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-medium-16",
+      "kind": "morality",
+      "difficulty": 1,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-medium-17",
+      "kind": "morality",
+      "difficulty": 1,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-medium-18",
+      "kind": "morality",
+      "difficulty": 1,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-medium-19",
+      "kind": "morality",
+      "difficulty": 1,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-medium-20",
+      "kind": "morality",
+      "difficulty": 1,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-hard-01",
+      "kind": "morality",
+      "difficulty": 2,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-hard-02",
+      "kind": "morality",
+      "difficulty": 2,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-hard-03",
+      "kind": "morality",
+      "difficulty": 2,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-hard-04",
+      "kind": "morality",
+      "difficulty": 2,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-hard-05",
+      "kind": "morality",
+      "difficulty": 2,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-hard-06",
+      "kind": "morality",
+      "difficulty": 2,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-hard-07",
+      "kind": "morality",
+      "difficulty": 2,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-hard-08",
+      "kind": "morality",
+      "difficulty": 2,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-hard-09",
+      "kind": "morality",
+      "difficulty": 2,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-hard-10",
+      "kind": "morality",
+      "difficulty": 2,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-hard-11",
+      "kind": "morality",
+      "difficulty": 2,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-hard-12",
+      "kind": "morality",
+      "difficulty": 2,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-hard-13",
+      "kind": "morality",
+      "difficulty": 2,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-hard-14",
+      "kind": "morality",
+      "difficulty": 2,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-hard-15",
+      "kind": "morality",
+      "difficulty": 2,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-hard-16",
+      "kind": "morality",
+      "difficulty": 2,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-hard-17",
+      "kind": "morality",
+      "difficulty": 2,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-hard-18",
+      "kind": "morality",
+      "difficulty": 2,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-hard-19",
+      "kind": "morality",
+      "difficulty": 2,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    },
+    {
+      "id": "ptb-test-morality-hard-20",
+      "kind": "morality",
+      "difficulty": 2,
+      "text": "This is a TEST morality question (1 2 3). You pick:",
+      "decoys": [
+        "TEST choice one",
+        "TEST choice two",
+        "TEST choice three"
+      ]
+    }
+  ]
+}

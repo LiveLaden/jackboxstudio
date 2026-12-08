@@ -1,0 +1,73 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Jackbox Studio",
+  "version": "0.1.0",
+  "identifier": "dev.tmp2studio.launcher",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "pnpm dev",
+    "beforeBuildCommand": "pnpm build"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "Jackbox Studio",
+        "width": 1260,
+        "height": 820,
+        "minWidth": 880,
+        "minHeight": 560,
+        "resizable": true,
+        "decorations": false,
+        "transparent": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "assetProtocol": {
+        "enable": true,
+        "scope": ["$APPLOCALDATA/voice-preview/*"]
+      },
+      "csp": {
+        "default-src": "'self' asset:",
+        "connect-src": "'self' ipc: http://ipc.localhost ws://localhost:5173",
+        "img-src": "'self' asset: http://asset.localhost blob: data:",
+        "media-src": "'self' asset: http://asset.localhost blob:",
+        "font-src": "'self' data:",
+        "style-src": "'self' 'unsafe-inline'"
+      }
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["appimage", "nsis"],
+    "createUpdaterArtifacts": true,
+    "resources": {
+      "resources/kitten-nano-en-v0_1-fp16/model.fp16.onnx": "kitten-nano-en-v0_1-fp16/model.fp16.onnx",
+      "resources/kitten-nano-en-v0_1-fp16/voices.bin": "kitten-nano-en-v0_1-fp16/voices.bin",
+      "resources/kitten-nano-en-v0_1-fp16/tokens.txt": "kitten-nano-en-v0_1-fp16/tokens.txt",
+      "resources/kitten-nano-en-v0_1-fp16/lexicon-en-us.txt": "kitten-nano-en-v0_1-fp16/lexicon-en-us.txt",
+      "resources/kitten-nano-en-v0_1-fp16/LICENSE": "kitten-nano-en-v0_1-fp16/LICENSE",
+      "resources/kitten-nano-en-v0_1-fp16/THIRD_PARTY_NOTICES.md": "kitten-nano-en-v0_1-fp16/THIRD_PARTY_NOTICES.md",
+      "resources/kitten-nano-en-v0_1-fp16/BSD-3-Clause-vorbis_rs.txt": "kitten-nano-en-v0_1-fp16/BSD-3-Clause-vorbis_rs.txt"
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "android": {
+      "debugApplicationIdSuffix": ".debug"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEYwQTEzNjBCNzgyNjg5QTYKUldTbWlTWjRDemFoOEtBSlN0dUpEMVErTWhuN0hQekp0Vm9xZ3ZicUdRa1dDWi82QnlSM2xCSHcK",
+      "endpoints": [
+        "https://github.com/LiveLaden/jackboxstudio/releases/latest/download/latest.json"
+      ]
+    }
+  }
+}
