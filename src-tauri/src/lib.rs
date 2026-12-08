@@ -542,6 +542,16 @@ fn ensure_system_gst_plugin_path() {
         // SAFETY: as above, single-threaded startup path.
         unsafe { std::env::set_var("GST_REGISTRY_UPDATE", "1") };
     }
+
+    // WebKit's bubblewrap sandbox spawns WebKitWebProcess with a whitelisted
+    // environment, which drops GST_PLUGIN_SYSTEM_PATH and leaves the audio
+    // pipeline without appsink/autoaudiosink, crashing the web process and
+    // freezing the window. The app renders only bundled local content, so the
+    // sandbox is disabled deliberately to keep that environment intact.
+    if std::env::var_os("WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS").is_none() {
+        // SAFETY: as above, single-threaded startup path.
+        unsafe { std::env::set_var("WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS", "1") };
+    }
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
