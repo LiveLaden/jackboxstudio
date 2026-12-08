@@ -8,7 +8,27 @@ const PLAYER_COUNTS = [4, 5, 6, 7, 8, 9, 10] as const
 const MIN_MINUTES = 1
 const MAX_MINUTES = 60
 
+/** Gameplay tuning bounds, matching the backend validators. */
+const ALIENS_MIN = 1
+const ALIENS_MAX = 5
+const TRAPS_MIN = 0
+const TRAPS_MAX = 10
+const TESTERS_MIN = 1
+const TESTERS_MAX = 10
+const COOLDOWN_MIN = 0
+const COOLDOWN_MAX = 60
+
+/** Test pods whose `numTestersPerPlayer` the launcher edits (backend list). */
+const TEST_PODS = [
+  { id: 'Writing', label: 'Writing' },
+  { id: 'Drawing', label: 'Drawing' },
+  { id: 'Rating', label: 'Rating' },
+  { id: 'Morality', label: 'Morality' },
+  { id: 'CodeWord', label: 'Bioscanner' },
+] as const
+
 type TimerMap = Record<string, number>
+type TesterMap = Record<string, TimerMap>
 
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error)
@@ -24,14 +44,62 @@ function draftFrom(timer: TimerMap): Record<string, string> {
   return draft
 }
 
-function timerIssue(players: number, raw: string): string | null {
+/** A testers draft keeps every pod, each with one row per player count. */
+function testersDraftFrom(testers: TesterMap): Record<string, Record<string, string>> {
+  const draft: Record<string, Record<string, string>> = {}
+  for (const pod of TEST_PODS) draft[pod.id] = draftFrom(testers[pod.id] ?? {})
+  return draft
+}
+
+function rangeIssue(
+  players: number,
+  raw: string,
+  min: number,
+  max: number,
+  unit: string,
+): string | null {
   if (!raw.trim()) return null
   const value = Number(raw)
-  if (!Number.isInteger(value)) return `${players} players needs whole minutes.`
-  if (value < MIN_MINUTES || value > MAX_MINUTES) {
-    return `${players} players must be ${MIN_MINUTES}–${MAX_MINUTES} minutes.`
+  if (!Number.isInteger(value)) return `${players} players needs whole ${unit}.`
+  if (value < min || value > max) {
+    return `${players} players must be ${min}–${max} ${unit}.`
   }
   return null
+}
+
+function timerIssue(players: number, raw: string): string | null {
+  return rangeIssue(players, raw, MIN_MINUTES, MAX_MINUTES, 'minutes')
+}
+
+/** Only rows that parse and differ from the loaded file are written. */
+function playerChanges(
+  draft: Record<string, string>,
+  loaded: TimerMap | null,
+  min: number,
+  max: number,
+) {
+  return PLAYER_COUNTS.flatMap((players) => {
+    const key = String(players)
+    const raw = draft[key]?.trim() ?? ''
+    if (!raw) return []
+    const value = Number(raw)
+    if (!Number.isInteger(value) || value < min || value > max) return []
+    const from = loaded?.[key]
+    return value === from ? [] : [{ players, from, to: value }]
+  })
+}
+
+function playerIssues(draft: Record<string, string>, min: number, max: number, unit: string) {
+  return PLAYER_COUNTS.flatMap((players) => {
+    const issue = rangeIssue(players, draft[String(players)] ?? '', min, max, unit)
+    return issue ? [issue] : []
+  })
+}
+
+function mapFromChanges(changes: { players: number; to: number }[]): TimerMap {
+  const values: TimerMap = {}
+  for (const change of changes) values[String(change.players)] = change.to
+  return values
 }
 
 /**
@@ -55,6 +123,22 @@ export default function PtbMods() {
   const [timerDraft, setTimerDraft] = useState<Record<string, string>>({})
   const [timerBackup, setTimerBackup] = useState(false)
   const [timerError, setTimerError] = useState('')
+  // Bumped after a restore so every tuneables group reloads together.
+  const [reloadKey, setReloadKey] = useState(0)
+
+  const [aliensLoaded, setAliensLoaded] = useState<TimerMap | null>(null)
+  const [aliensDraft, setAliensDraft] = useState<Record<string, string>>({})
+  const [aliensError, setAliensError] = useState('')
+  const [trapsLoaded, setTrapsLoaded] = useState<TimerMap | null>(null)
+  const [trapsDraft, setTrapsDraft] = useState<Record<string, string>>({})
+  const [trapsError, setTrapsError] = useState('')
+  const [testersLoaded, setTestersLoaded] = useState<TesterMap | null>(null)
+  const [testersDraft, setTestersDraft] = useState<Record<string, Record<string, string>>>({})
+  const [testersError, setTestersError] = useState('')
+  const [testersPlayers, setTestersPlayers] = useState<number>(4)
+  const [cooldownLoaded, setCooldownLoaded] = useState<TimerMap | null>(null)
+  const [cooldownDraft, setCooldownDraft] = useState<Record<string, string>>({})
+  const [cooldownError, setCooldownError] = useState('')
 
   const [tmp2Extended, setTmp2Extended] = useState<boolean | null>(null)
   const [tmp2Backup, setTmp2Backup] = useState(false)
@@ -119,10 +203,58 @@ export default function PtbMods() {
       .catch(() => {
         if (!disposed) setTimerBackup(false)
       })
+    void invoke<TimerMap>('mods_ptb_aliens', { path: gameRoot })
+      .then((values) => {
+        if (disposed) return
+        setAliensLoaded(values)
+        setAliensDraft(draftFrom(values))
+        setAliensError('')
+      })
+      .catch((error) => {
+        if (disposed) return
+        setAliensLoaded(null)
+        setAliensError(errorMessage(error))
+      })
+    void invoke<TimerMap>('mods_ptb_traps', { path: gameRoot })
+      .then((values) => {
+        if (disposed) return
+        setTrapsLoaded(values)
+        setTrapsDraft(draftFrom(values))
+        setTrapsError('')
+      })
+      .catch((error) => {
+        if (disposed) return
+        setTrapsLoaded(null)
+        setTrapsError(errorMessage(error))
+      })
+    void invoke<TesterMap>('mods_ptb_testers', { path: gameRoot })
+      .then((values) => {
+        if (disposed) return
+        setTestersLoaded(values)
+        setTestersDraft(testersDraftFrom(values))
+        setTestersError('')
+      })
+      .catch((error) => {
+        if (disposed) return
+        setTestersLoaded(null)
+        setTestersError(errorMessage(error))
+      })
+    void invoke<TimerMap>('mods_ptb_cooldown', { path: gameRoot })
+      .then((values) => {
+        if (disposed) return
+        setCooldownLoaded(values)
+        setCooldownDraft(draftFrom(values))
+        setCooldownError('')
+      })
+      .catch((error) => {
+        if (disposed) return
+        setCooldownLoaded(null)
+        setCooldownError(errorMessage(error))
+      })
     return () => {
       disposed = true
     }
-  }, [gameRoot])
+  }, [gameRoot, reloadKey])
 
   // TMP2 reads its save data through the backend, which resolves the prefix itself.
   useEffect(() => {
@@ -171,21 +303,61 @@ export default function PtbMods() {
         ? 'On'
         : 'Off'
 
-  const timerIssues = PLAYER_COUNTS.flatMap((players) => {
-    const issue = timerIssue(players, timerDraft[String(players)] ?? '')
-    return issue ? [issue] : []
-  })
+  const timerIssues = playerIssues(timerDraft, MIN_MINUTES, MAX_MINUTES, 'minutes')
 
   /** Only rows that parse and differ from the loaded file are written. */
-  const timerChanges = PLAYER_COUNTS.flatMap((players) => {
-    const key = String(players)
-    const raw = timerDraft[key]?.trim() ?? ''
-    if (!raw) return []
-    const value = Number(raw)
-    if (!Number.isInteger(value) || value < MIN_MINUTES || value > MAX_MINUTES) return []
-    const from = timerLoaded?.[key]
-    return value === from ? [] : [{ players, from, to: value }]
-  })
+  const timerChanges = playerChanges(timerDraft, timerLoaded, MIN_MINUTES, MAX_MINUTES)
+
+  const aliensIssues = playerIssues(aliensDraft, ALIENS_MIN, ALIENS_MAX, 'aliens')
+  const aliensChanges = playerChanges(aliensDraft, aliensLoaded, ALIENS_MIN, ALIENS_MAX)
+  const trapsIssues = playerIssues(trapsDraft, TRAPS_MIN, TRAPS_MAX, 'traps per alien')
+  const trapsChanges = playerChanges(trapsDraft, trapsLoaded, TRAPS_MIN, TRAPS_MAX)
+
+  const testersIssues = testersLoaded
+    ? TEST_PODS.flatMap((pod) =>
+        playerIssues(testersDraft[pod.id] ?? {}, TESTERS_MIN, TESTERS_MAX, 'testers').map(
+          (issue) => `${pod.label}: ${issue}`,
+        ),
+      )
+    : []
+  const testersChanges = testersLoaded
+    ? TEST_PODS.flatMap((pod) =>
+        playerChanges(
+          testersDraft[pod.id] ?? {},
+          testersLoaded[pod.id] ?? {},
+          TESTERS_MIN,
+          TESTERS_MAX,
+        ).map((change) => ({ pod: pod.id, label: pod.label, ...change })),
+      )
+    : []
+
+  const cooldownIssues = playerIssues(cooldownDraft, COOLDOWN_MIN, COOLDOWN_MAX, 'cooldown')
+  const cooldownChanges = playerChanges(
+    cooldownDraft,
+    cooldownLoaded,
+    COOLDOWN_MIN,
+    COOLDOWN_MAX,
+  )
+
+  const tuningChangeCount =
+    aliensChanges.length +
+    trapsChanges.length +
+    testersChanges.length +
+    cooldownChanges.length
+  const tuningReady =
+    gameReady &&
+    aliensLoaded !== null &&
+    trapsLoaded !== null &&
+    testersLoaded !== null &&
+    cooldownLoaded !== null
+  const canSaveTuning =
+    tuningReady &&
+    !busy &&
+    aliensIssues.length === 0 &&
+    trapsIssues.length === 0 &&
+    testersIssues.length === 0 &&
+    cooldownIssues.length === 0 &&
+    tuningChangeCount > 0
 
   const canSaveTimer =
     gameReady &&
@@ -257,7 +429,7 @@ export default function PtbMods() {
   async function restoreTimer() {
     if (!gameRoot) return
     const confirmed = window.confirm(
-      'Restore the original Push the Button round timer?\n\nThe launcher checks its backup before writing it back.',
+      'Restore the original Push the Button tuneables file?\n\nThis brings back every game value the launcher changed, including the round timer. The launcher checks its backup before writing it back.',
     )
     if (!confirmed) return
     setBusy(true)
@@ -271,7 +443,104 @@ export default function PtbMods() {
       setTimerDraft(draftFrom(loaded))
       setTimerBackup(backup)
       setTimerError('')
+      setReloadKey((key) => key + 1)
       setNotice('Original round timer restored.')
+    } catch (error) {
+      setNotice(errorMessage(error))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  /** Writes every changed group in one save; the file gets one backup either way. */
+  async function saveTuning() {
+    if (!gameRoot || !tuningReady) return
+    const firstIssue =
+      aliensIssues[0] ?? trapsIssues[0] ?? testersIssues[0] ?? cooldownIssues[0]
+    if (firstIssue) {
+      setNotice(firstIssue)
+      return
+    }
+    if (!tuningChangeCount) return
+    const lines = [
+      ...aliensChanges.map(({ players, from, to }) => `Aliens, ${players} players: ${from ?? 'unset'} → ${to}`),
+      ...trapsChanges.map(({ players, from, to }) => `Traps per alien, ${players} players: ${from ?? 'unset'} → ${to}`),
+      ...testersChanges.map(
+        ({ label, players, from, to }) =>
+          `Testers, ${label} ${players} players: ${from ?? 'unset'} → ${to}`,
+      ),
+      ...cooldownChanges.map(
+        ({ players, from, to }) =>
+          `Scanner cooldown, ${players} players: ${from ?? 'unset'} → ${to}`,
+      ),
+    ]
+    const confirmed = window.confirm(
+      `Save the Push the Button gameplay values?\n\n${lines.join('\n')}\n\nThe original file is backed up first. Close Push the Button before continuing.`,
+    )
+    if (!confirmed) return
+    setBusy(true)
+    try {
+      if (aliensChanges.length) {
+        await invoke('mods_set_ptb_aliens', { path: gameRoot, aliens: mapFromChanges(aliensChanges) })
+      }
+      if (trapsChanges.length) {
+        await invoke('mods_set_ptb_traps', { path: gameRoot, traps: mapFromChanges(trapsChanges) })
+      }
+      if (testersChanges.length) {
+        const testers: TesterMap = {}
+        for (const change of testersChanges) {
+          testers[change.pod] = {
+            ...(testers[change.pod] ?? {}),
+            [String(change.players)]: change.to,
+          }
+        }
+        await invoke('mods_set_ptb_testers', { path: gameRoot, testers })
+      }
+      if (cooldownChanges.length) {
+        await invoke('mods_set_ptb_cooldown', {
+          path: gameRoot,
+          cooldown: mapFromChanges(cooldownChanges),
+        })
+      }
+      const [aliens, traps, testers, cooldown, backup] = await Promise.all([
+        invoke<TimerMap>('mods_ptb_aliens', { path: gameRoot }),
+        invoke<TimerMap>('mods_ptb_traps', { path: gameRoot }),
+        invoke<TesterMap>('mods_ptb_testers', { path: gameRoot }),
+        invoke<TimerMap>('mods_ptb_cooldown', { path: gameRoot }),
+        invoke<boolean>('mods_ptb_timer_backup_available', { path: gameRoot }),
+      ])
+      setAliensLoaded(aliens)
+      setAliensDraft(draftFrom(aliens))
+      setTrapsLoaded(traps)
+      setTrapsDraft(draftFrom(traps))
+      setTestersLoaded(testers)
+      setTestersDraft(testersDraftFrom(testers))
+      setCooldownLoaded(cooldown)
+      setCooldownDraft(draftFrom(cooldown))
+      setTimerBackup(backup)
+      setAliensError('')
+      setTrapsError('')
+      setTestersError('')
+      setCooldownError('')
+      setNotice('Gameplay values saved. Restore original brings the game values back.')
+    } catch (error) {
+      setNotice(errorMessage(error))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function restoreTuneables() {
+    if (!gameRoot) return
+    const confirmed = window.confirm(
+      'Restore the original Push the Button tuneables file?\n\nThis brings back every game value this page changed, including the round timer. The launcher checks its backup before writing it back.',
+    )
+    if (!confirmed) return
+    setBusy(true)
+    try {
+      await invoke('mods_restore_ptb_timer', { path: gameRoot })
+      setReloadKey((key) => key + 1)
+      setNotice('Original Push the Button file restored.')
     } catch (error) {
       setNotice(errorMessage(error))
     } finally {
@@ -556,6 +825,308 @@ export default function PtbMods() {
               </div>
             </section>
 
+            <section className="ptb-mods-panel" aria-labelledby="ptb-mod-tuning-title">
+              <div className="ptb-mods-head">
+                <div>
+                  <span className="ptb-mods-kicker">PUSH THE BUTTON</span>
+                  <h2 className="ptb-mod-card-title" id="ptb-mod-tuning-title">
+                    Gameplay tuning
+                  </h2>
+                </div>
+                <span
+                  className="ptb-mods-note"
+                  data-on={tuningChangeCount === 0 && timerBackup}
+                  data-tone={tuningChangeCount ? 'changed' : undefined}
+                >
+                  {!gameReady
+                    ? checking
+                      ? 'Checking…'
+                      : 'No game'
+                    : !tuningReady
+                      ? aliensError || trapsError || testersError || cooldownError
+                        ? 'Unavailable'
+                        : 'Reading…'
+                      : tuningChangeCount
+                        ? `${tuningChangeCount} unsaved`
+                        : timerBackup
+                          ? 'Modified'
+                          : 'Game values'}
+                </span>
+              </div>
+
+              <div className="ptb-tuning-block" role="group" aria-label="Aliens by player count">
+                <span className="ptb-tuning-title">Aliens</span>
+                <div className="ptb-timer-grid">
+                  {PLAYER_COUNTS.map((players) => {
+                    const key = String(players)
+                    const raw = aliensDraft[key] ?? ''
+                    const value = Number(raw)
+                    const invalid =
+                      raw.trim() !== '' &&
+                      (!Number.isInteger(value) || value < ALIENS_MIN || value > ALIENS_MAX)
+                    const changed =
+                      raw.trim() !== '' && !invalid && value !== aliensLoaded?.[key]
+                    return (
+                      <label
+                        className="ptb-timer-row"
+                        data-changed={changed}
+                        data-invalid={invalid}
+                        key={key}
+                      >
+                        <span className="ptb-timer-players">
+                          <strong>{players}</strong> players
+                        </span>
+                        <input
+                          className="ptb-timer-input"
+                          type="number"
+                          min={ALIENS_MIN}
+                          max={ALIENS_MAX}
+                          step={1}
+                          inputMode="numeric"
+                          value={raw}
+                          placeholder={
+                            aliensLoaded?.[key] === undefined ? '–' : String(aliensLoaded[key])
+                          }
+                          onChange={(event) =>
+                            setAliensDraft((current) => ({
+                              ...current,
+                              [key]: event.target.value,
+                            }))
+                          }
+                          disabled={busy || aliensLoaded === null}
+                          aria-label={`Aliens for ${players} players`}
+                          aria-invalid={invalid}
+                        />
+                      </label>
+                    )
+                  })}
+                </div>
+              </div>
+
+              <div
+                className="ptb-tuning-block"
+                role="group"
+                aria-label="Traps per alien by player count"
+              >
+                <span className="ptb-tuning-title">Traps per alien</span>
+                <div className="ptb-timer-grid">
+                  {PLAYER_COUNTS.map((players) => {
+                    const key = String(players)
+                    const raw = trapsDraft[key] ?? ''
+                    const value = Number(raw)
+                    const invalid =
+                      raw.trim() !== '' &&
+                      (!Number.isInteger(value) || value < TRAPS_MIN || value > TRAPS_MAX)
+                    const changed =
+                      raw.trim() !== '' && !invalid && value !== trapsLoaded?.[key]
+                    return (
+                      <label
+                        className="ptb-timer-row"
+                        data-changed={changed}
+                        data-invalid={invalid}
+                        key={key}
+                      >
+                        <span className="ptb-timer-players">
+                          <strong>{players}</strong> players
+                        </span>
+                        <input
+                          className="ptb-timer-input"
+                          type="number"
+                          min={TRAPS_MIN}
+                          max={TRAPS_MAX}
+                          step={1}
+                          inputMode="numeric"
+                          value={raw}
+                          placeholder={
+                            trapsLoaded?.[key] === undefined ? '–' : String(trapsLoaded[key])
+                          }
+                          onChange={(event) =>
+                            setTrapsDraft((current) => ({
+                              ...current,
+                              [key]: event.target.value,
+                            }))
+                          }
+                          disabled={busy || trapsLoaded === null}
+                          aria-label={`Traps per alien for ${players} players`}
+                          aria-invalid={invalid}
+                        />
+                      </label>
+                    )
+                  })}
+                </div>
+              </div>
+
+              <div className="ptb-tuning-block" role="group" aria-label="Testers per pod">
+                <span className="ptb-tuning-title">Testers per pod</span>
+                <div className="ptb-segmented" role="group" aria-label="Player count">
+                  {PLAYER_COUNTS.map((count) => (
+                    <button
+                      key={count}
+                      type="button"
+                      className="ptb-segment"
+                      aria-pressed={testersPlayers === count}
+                      onClick={() => setTestersPlayers(count)}
+                    >
+                      {count}
+                    </button>
+                  ))}
+                </div>
+                <div className="ptb-timer-grid">
+                  {TEST_PODS.map((pod) => {
+                    const key = String(testersPlayers)
+                    const raw = testersDraft[pod.id]?.[key] ?? ''
+                    const value = Number(raw)
+                    const invalid =
+                      raw.trim() !== '' &&
+                      (!Number.isInteger(value) || value < TESTERS_MIN || value > TESTERS_MAX)
+                    const changed =
+                      raw.trim() !== '' && !invalid && value !== testersLoaded?.[pod.id]?.[key]
+                    return (
+                      <label
+                        className="ptb-timer-row"
+                        data-changed={changed}
+                        data-invalid={invalid}
+                        key={pod.id}
+                      >
+                        <span className="ptb-timer-players">{pod.label}</span>
+                        <input
+                          className="ptb-timer-input"
+                          type="number"
+                          min={TESTERS_MIN}
+                          max={TESTERS_MAX}
+                          step={1}
+                          inputMode="numeric"
+                          value={raw}
+                          placeholder={
+                            testersLoaded?.[pod.id]?.[key] === undefined
+                              ? '–'
+                              : String(testersLoaded[pod.id][key])
+                          }
+                          onChange={(event) =>
+                            setTestersDraft((current) => ({
+                              ...current,
+                              [pod.id]: { ...(current[pod.id] ?? {}), [key]: event.target.value },
+                            }))
+                          }
+                          disabled={busy || testersLoaded === null}
+                          aria-label={`Testers in ${pod.label} for ${testersPlayers} players`}
+                          aria-invalid={invalid}
+                        />
+                      </label>
+                    )
+                  })}
+                </div>
+              </div>
+
+              <div
+                className="ptb-tuning-block"
+                role="group"
+                aria-label="Scanner cooldown by player count"
+              >
+                <span className="ptb-tuning-title">Scanner cooldown</span>
+                <div className="ptb-timer-grid">
+                  {PLAYER_COUNTS.map((players) => {
+                    const key = String(players)
+                    const raw = cooldownDraft[key] ?? ''
+                    const value = Number(raw)
+                    const invalid =
+                      raw.trim() !== '' &&
+                      (!Number.isInteger(value) ||
+                        value < COOLDOWN_MIN ||
+                        value > COOLDOWN_MAX)
+                    const changed =
+                      raw.trim() !== '' && !invalid && value !== cooldownLoaded?.[key]
+                    return (
+                      <label
+                        className="ptb-timer-row"
+                        data-changed={changed}
+                        data-invalid={invalid}
+                        key={key}
+                      >
+                        <span className="ptb-timer-players">
+                          <strong>{players}</strong> players
+                        </span>
+                        <input
+                          className="ptb-timer-input"
+                          type="number"
+                          min={COOLDOWN_MIN}
+                          max={COOLDOWN_MAX}
+                          step={1}
+                          inputMode="numeric"
+                          value={raw}
+                          placeholder={
+                            cooldownLoaded?.[key] === undefined
+                              ? '–'
+                              : String(cooldownLoaded[key])
+                          }
+                          onChange={(event) =>
+                            setCooldownDraft((current) => ({
+                              ...current,
+                              [key]: event.target.value,
+                            }))
+                          }
+                          disabled={busy || cooldownLoaded === null}
+                          aria-label={`Scanner cooldown for ${players} players`}
+                          aria-invalid={invalid}
+                        />
+                      </label>
+                    )
+                  })}
+                </div>
+              </div>
+
+              {(aliensIssues.length > 0 ||
+                trapsIssues.length > 0 ||
+                testersIssues.length > 0 ||
+                cooldownIssues.length > 0 ||
+                aliensError ||
+                trapsError ||
+                testersError ||
+                cooldownError) && (
+                <div className="ptb-mod-error">
+                  {aliensIssues[0] ??
+                    trapsIssues[0] ??
+                    testersIssues[0] ??
+                    cooldownIssues[0] ??
+                    aliensError ??
+                    trapsError ??
+                    testersError ??
+                    cooldownError}
+                </div>
+              )}
+              <div className="ptb-mod-actions">
+                <span
+                  className="ptb-mod-status"
+                  data-tone={tuningChangeCount ? 'changed' : undefined}
+                >
+                  {!gameReady
+                    ? 'Connect the game to edit gameplay values'
+                    : !tuningReady
+                      ? 'Reading the game file…'
+                      : tuningChangeCount
+                        ? `${tuningChangeCount} change${tuningChangeCount === 1 ? '' : 's'} ready to save`
+                        : timerBackup
+                          ? 'Launcher values active'
+                          : 'Matches the game file'}
+                </span>
+                <span className="ptb-mod-spacer" />
+                <button
+                  className="text-button"
+                  onClick={() => void restoreTuneables()}
+                  disabled={!timerBackup || busy}
+                >
+                  Restore original
+                </button>
+                <button
+                  className="button button-primary ptb-mod-save"
+                  onClick={() => void saveTuning()}
+                  disabled={!canSaveTuning}
+                >
+                  Save values
+                </button>
+              </div>
+            </section>
+
             <section className="ptb-mods-panel" aria-labelledby="ptb-mod-tmp2-title">
               <div className="ptb-mods-head">
                 <div>
@@ -669,6 +1240,337 @@ export default function PtbMods() {
         </div>
       )}
     </>
+  )
+}
+
+type PlayerMapRowProps = {
+  gameRoot: string | null
+  busy: boolean
+  label: string
+  getCommand: string
+  setCommand: string
+  payloadKey: string
+  min: number
+  max: number
+  unit: string
+  onNotice: (message: string) => void
+}
+
+/** One player-count chip grid on the action card, saved on its own. */
+function PlayerMapRow({
+  gameRoot,
+  busy,
+  label,
+  getCommand,
+  setCommand,
+  payloadKey,
+  min,
+  max,
+  unit,
+  onNotice,
+}: PlayerMapRowProps) {
+  const [loaded, setLoaded] = useState<TimerMap | null>(null)
+  const [draft, setDraft] = useState<Record<string, string>>({})
+  const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    if (!gameRoot) return
+    let disposed = false
+    void invoke<TimerMap>(getCommand, { path: gameRoot })
+      .then((values) => {
+        if (disposed) return
+        setLoaded(values)
+        setDraft(draftFrom(values))
+        setError('')
+      })
+      .catch((caught) => {
+        if (disposed) return
+        setLoaded(null)
+        setError(errorMessage(caught))
+      })
+    return () => {
+      disposed = true
+    }
+  }, [gameRoot, getCommand])
+
+  const issues = playerIssues(draft, min, max, unit)
+  const changes = playerChanges(draft, loaded, min, max)
+
+  async function save() {
+    if (!gameRoot || !loaded) return
+    if (issues.length) {
+      onNotice(issues[0])
+      return
+    }
+    if (!changes.length) return
+    setSaving(true)
+    try {
+      await invoke(setCommand, {
+        path: gameRoot,
+        [payloadKey]: mapFromChanges(changes),
+      })
+      const values = await invoke<TimerMap>(getCommand, { path: gameRoot })
+      setLoaded(values)
+      setDraft(draftFrom(values))
+      setError('')
+      onNotice(`${label} saved.`)
+    } catch (caught) {
+      onNotice(errorMessage(caught))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const status = !gameRoot
+    ? 'No game'
+    : loaded === null
+      ? error
+        ? 'Unavailable'
+        : 'Reading…'
+      : changes.length
+        ? `${changes.length} unsaved`
+        : 'Saved'
+
+  return (
+    <div className="ptb-action-mod-row ptb-action-mod-time">
+      <div className="ptb-action-mod-time-head">
+        <span className="ptb-action-mod-label">{label}</span>
+        <span
+          className="ptb-action-mod-status"
+          data-tone={changes.length ? 'changed' : undefined}
+        >
+          {status}
+        </span>
+        {changes.length > 0 && (
+          <button
+            type="button"
+            className="button ptb-action-mod-save"
+            onClick={() => void save()}
+            disabled={busy || saving || issues.length > 0}
+          >
+            Save
+          </button>
+        )}
+      </div>
+      <div className="ptb-action-time" role="group" aria-label={`${label} by player count`}>
+        {PLAYER_COUNTS.map((players) => {
+          const key = String(players)
+          const raw = draft[key] ?? ''
+          const value = Number(raw)
+          const invalid =
+            raw.trim() !== '' &&
+            (!Number.isInteger(value) || value < min || value > max)
+          const changed = raw.trim() !== '' && !invalid && value !== loaded?.[key]
+          return (
+            <label
+              className="ptb-action-time-chip"
+              data-changed={changed}
+              data-invalid={invalid}
+              key={key}
+            >
+              <span className="ptb-action-time-players">{players}</span>
+              <input
+                className="ptb-action-time-input"
+                type="number"
+                min={min}
+                max={max}
+                step={1}
+                inputMode="numeric"
+                value={raw}
+                placeholder={loaded?.[key] === undefined ? '–' : String(loaded[key])}
+                onChange={(event) =>
+                  setDraft((current) => ({ ...current, [key]: event.target.value }))
+                }
+                disabled={busy || saving || loaded === null}
+                aria-label={`${label} for ${players} players`}
+                aria-invalid={invalid}
+              />
+            </label>
+          )
+        })}
+      </div>
+      {(issues.length > 0 || error) && (
+        <div className="ptb-mod-error">{issues[0] ?? error}</div>
+      )}
+    </div>
+  )
+}
+
+type TestersRowProps = {
+  gameRoot: string | null
+  busy: boolean
+  onNotice: (message: string) => void
+}
+
+/** Testers for one player count at a time, one chip per test pod. */
+function TestersRow({ gameRoot, busy, onNotice }: TestersRowProps) {
+  const [loaded, setLoaded] = useState<TesterMap | null>(null)
+  const [draft, setDraft] = useState<Record<string, Record<string, string>>>({})
+  const [players, setPlayers] = useState<number>(4)
+  const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    if (!gameRoot) return
+    let disposed = false
+    void invoke<TesterMap>('mods_ptb_testers', { path: gameRoot })
+      .then((values) => {
+        if (disposed) return
+        setLoaded(values)
+        setDraft(testersDraftFrom(values))
+        setError('')
+      })
+      .catch((caught) => {
+        if (disposed) return
+        setLoaded(null)
+        setError(errorMessage(caught))
+      })
+    return () => {
+      disposed = true
+    }
+  }, [gameRoot])
+
+  const issues = loaded
+    ? TEST_PODS.flatMap((pod) =>
+        playerIssues(draft[pod.id] ?? {}, TESTERS_MIN, TESTERS_MAX, 'testers').map(
+          (issue) => `${pod.label}: ${issue}`,
+        ),
+      )
+    : []
+  const changes = loaded
+    ? TEST_PODS.flatMap((pod) =>
+        playerChanges(
+          draft[pod.id] ?? {},
+          loaded[pod.id] ?? {},
+          TESTERS_MIN,
+          TESTERS_MAX,
+        ).map((change) => ({ pod: pod.id, ...change })),
+      )
+    : []
+
+  async function save() {
+    if (!gameRoot || !loaded) return
+    if (issues.length) {
+      onNotice(issues[0])
+      return
+    }
+    if (!changes.length) return
+    const testers: TesterMap = {}
+    for (const change of changes) {
+      testers[change.pod] = {
+        ...(testers[change.pod] ?? {}),
+        [String(change.players)]: change.to,
+      }
+    }
+    setSaving(true)
+    try {
+      await invoke('mods_set_ptb_testers', { path: gameRoot, testers })
+      const values = await invoke<TesterMap>('mods_ptb_testers', { path: gameRoot })
+      setLoaded(values)
+      setDraft(testersDraftFrom(values))
+      setError('')
+      onNotice('Testers saved.')
+    } catch (caught) {
+      onNotice(errorMessage(caught))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const status = !gameRoot
+    ? 'No game'
+    : loaded === null
+      ? error
+        ? 'Unavailable'
+        : 'Reading…'
+      : changes.length
+        ? `${changes.length} unsaved`
+        : 'Saved'
+
+  return (
+    <div className="ptb-action-mod-row ptb-action-mod-time">
+      <div className="ptb-action-mod-time-head">
+        <span className="ptb-action-mod-label">Testers</span>
+        <select
+          className="ptb-action-players-select"
+          value={players}
+          onChange={(event) => setPlayers(Number(event.target.value))}
+          disabled={busy || saving}
+          aria-label="Testers player count"
+        >
+          {PLAYER_COUNTS.map((count) => (
+            <option key={count} value={count}>
+              {count} players
+            </option>
+          ))}
+        </select>
+        <span
+          className="ptb-action-mod-status"
+          data-tone={changes.length ? 'changed' : undefined}
+        >
+          {status}
+        </span>
+        {changes.length > 0 && (
+          <button
+            type="button"
+            className="button ptb-action-mod-save"
+            onClick={() => void save()}
+            disabled={busy || saving || issues.length > 0}
+          >
+            Save
+          </button>
+        )}
+      </div>
+      <div className="ptb-action-time" role="group" aria-label="Testers by pod">
+        {TEST_PODS.map((pod) => {
+          const key = String(players)
+          const raw = draft[pod.id]?.[key] ?? ''
+          const value = Number(raw)
+          const invalid =
+            raw.trim() !== '' &&
+            (!Number.isInteger(value) || value < TESTERS_MIN || value > TESTERS_MAX)
+          const changed =
+            raw.trim() !== '' && !invalid && value !== loaded?.[pod.id]?.[key]
+          return (
+            <label
+              className="ptb-action-time-chip"
+              data-changed={changed}
+              data-invalid={invalid}
+              key={pod.id}
+            >
+              <span className="ptb-action-time-players">{pod.label}</span>
+              <input
+                className="ptb-action-time-input"
+                type="number"
+                min={TESTERS_MIN}
+                max={TESTERS_MAX}
+                step={1}
+                inputMode="numeric"
+                value={raw}
+                placeholder={
+                  loaded?.[pod.id]?.[key] === undefined
+                    ? '–'
+                    : String(loaded[pod.id][key])
+                }
+                onChange={(event) =>
+                  setDraft((current) => ({
+                    ...current,
+                    [pod.id]: { ...(current[pod.id] ?? {}), [key]: event.target.value },
+                  }))
+                }
+                disabled={busy || saving || loaded === null}
+                aria-label={`Testers in ${pod.label} for ${players} players`}
+                aria-invalid={invalid}
+              />
+            </label>
+          )
+        })}
+      </div>
+      {(issues.length > 0 || error) && (
+        <div className="ptb-mod-error">{issues[0] ?? error}</div>
+      )}
+    </div>
   )
 }
 
@@ -962,6 +1864,47 @@ export function PtbActionMods({ gameRoot, checking, onNotice }: PtbActionModsPro
           <div className="ptb-mod-error">{timerIssues[0] ?? timerError}</div>
         )}
       </div>
+
+      <PlayerMapRow
+        gameRoot={gameRoot}
+        busy={busy}
+        label="Aliens"
+        getCommand="mods_ptb_aliens"
+        setCommand="mods_set_ptb_aliens"
+        payloadKey="aliens"
+        min={ALIENS_MIN}
+        max={ALIENS_MAX}
+        unit="aliens"
+        onNotice={onNotice}
+      />
+
+      <PlayerMapRow
+        gameRoot={gameRoot}
+        busy={busy}
+        label="Traps per alien"
+        getCommand="mods_ptb_traps"
+        setCommand="mods_set_ptb_traps"
+        payloadKey="traps"
+        min={TRAPS_MIN}
+        max={TRAPS_MAX}
+        unit="traps per alien"
+        onNotice={onNotice}
+      />
+
+      <TestersRow gameRoot={gameRoot} busy={busy} onNotice={onNotice} />
+
+      <PlayerMapRow
+        gameRoot={gameRoot}
+        busy={busy}
+        label="Scanner cooldown"
+        getCommand="mods_ptb_cooldown"
+        setCommand="mods_set_ptb_cooldown"
+        payloadKey="cooldown"
+        min={COOLDOWN_MIN}
+        max={COOLDOWN_MAX}
+        unit="cooldown"
+        onNotice={onNotice}
+      />
 
       {introError && <div className="ptb-mod-error">{introError}</div>}
     </div>

@@ -473,6 +473,90 @@ fn mods_ptb_timer_backup_available(app: AppHandle, path: String) -> Result<bool,
     ))
 }
 
+/// The current Push the Button aliens per player count.
+#[tauri::command]
+fn mods_ptb_aliens(path: String) -> Result<BTreeMap<String, u32>, String> {
+    mods::get_ptb_aliens(Path::new(&path))
+}
+
+/// Change the aliens per player count; shares the tuneables backup with the timer.
+#[tauri::command]
+async fn mods_set_ptb_aliens(
+    app: AppHandle,
+    path: String,
+    aliens: BTreeMap<String, u32>,
+) -> Result<(), String> {
+    let app_data = app_data_dir(&app)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        mods::set_ptb_aliens(Path::new(&path), &aliens, &app_data)
+    })
+    .await
+    .map_err(|error| format!("The aliens change stopped unexpectedly: {error}"))?
+}
+
+/// The current Push the Button traps per alien per player count.
+#[tauri::command]
+fn mods_ptb_traps(path: String) -> Result<BTreeMap<String, u32>, String> {
+    mods::get_ptb_traps(Path::new(&path))
+}
+
+/// Change the traps per alien per player count; shares the tuneables backup.
+#[tauri::command]
+async fn mods_set_ptb_traps(
+    app: AppHandle,
+    path: String,
+    traps: BTreeMap<String, u32>,
+) -> Result<(), String> {
+    let app_data = app_data_dir(&app)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        mods::set_ptb_traps(Path::new(&path), &traps, &app_data)
+    })
+    .await
+    .map_err(|error| format!("The traps change stopped unexpectedly: {error}"))?
+}
+
+/// The Bioscanner (CodeWord) cooldown per player count.
+#[tauri::command]
+fn mods_ptb_cooldown(path: String) -> Result<BTreeMap<String, u32>, String> {
+    mods::get_ptb_cooldown(Path::new(&path))
+}
+
+/// Change the Bioscanner cooldown; shares the tuneables backup with the timer.
+#[tauri::command]
+async fn mods_set_ptb_cooldown(
+    app: AppHandle,
+    path: String,
+    cooldown: BTreeMap<String, u32>,
+) -> Result<(), String> {
+    let app_data = app_data_dir(&app)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        mods::set_ptb_cooldown(Path::new(&path), &cooldown, &app_data)
+    })
+    .await
+    .map_err(|error| format!("The scanner cooldown change stopped unexpectedly: {error}"))?
+}
+
+/// The current testers per player count, keyed by test pod.
+#[tauri::command]
+fn mods_ptb_testers(path: String) -> Result<BTreeMap<String, BTreeMap<String, u32>>, String> {
+    mods::get_ptb_testers(Path::new(&path))
+}
+
+/// Change testers for the given pods; shares the tuneables backup.
+#[tauri::command]
+async fn mods_set_ptb_testers(
+    app: AppHandle,
+    path: String,
+    testers: BTreeMap<String, BTreeMap<String, u32>>,
+) -> Result<(), String> {
+    let app_data = app_data_dir(&app)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        mods::set_ptb_testers(Path::new(&path), &testers, &app_data)
+    })
+    .await
+    .map_err(|error| format!("The testers change stopped unexpectedly: {error}"))?
+}
+
 /// Whether TMP2's built-in extended timers are enabled in the game's save data.
 #[tauri::command]
 fn mods_tmp2_extended_timers(app: AppHandle) -> Result<bool, String> {
@@ -624,6 +708,14 @@ pub fn run() {
             mods_set_ptb_timer,
             mods_restore_ptb_timer,
             mods_ptb_timer_backup_available,
+            mods_ptb_aliens,
+            mods_set_ptb_aliens,
+            mods_ptb_traps,
+            mods_set_ptb_traps,
+            mods_ptb_testers,
+            mods_set_ptb_testers,
+            mods_ptb_cooldown,
+            mods_set_ptb_cooldown,
             mods_tmp2_extended_timers,
             mods_set_tmp2_extended_timers,
             mods_restore_tmp2_extended_timers,

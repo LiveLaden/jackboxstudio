@@ -37,12 +37,34 @@ const INTRO_VIDEO_SKIPPED: &str = "videos/developerintro.usm.bak";
 /// Plain JSON file holding the Push the Button round timer.
 const PTB_TUNEABLES: &str = "games/PushTheButton/content/PushTheButtonTuneables.jet";
 const PTB_TIMER_FIELD: &str = "gameTimerInMinutesPerPlayer";
+const PTB_ALIENS_FIELD: &str = "numAliensPerPlayer";
+const PTB_TRAPS_FIELD: &str = "trapsPerAlienPerPlayer";
+
+/// `content[0].testConfig.<pod>.numTestersPerPlayer`; only these pods are
+/// edited. `testConfig.PushTheButton` (votes/isolate) is deliberately out of
+/// scope, so it is rejected rather than touched.
+const PTB_TEST_CONFIG_FIELD: &str = "testConfig";
+const PTB_TESTERS_FIELD: &str = "numTestersPerPlayer";
+/// The Bioscanner (CodeWord) pod's per-player scan cooldown.
+const PTB_COOLDOWN_POD: &str = "CodeWord";
+const PTB_COOLDOWN_FIELD: &str = "cooldownPerPlayer";
+const PTB_TESTER_PODS: [&str; 5] = ["Writing", "Drawing", "Rating", "Morality", "CodeWord"];
 
 /// Per-player round timer bounds accepted by the game UI.
 const PTB_MIN_PLAYERS: u32 = 4;
 const PTB_MAX_PLAYERS: u32 = 10;
 const PTB_MIN_MINUTES: u32 = 1;
 const PTB_MAX_MINUTES: u32 = 60;
+
+/// Bounds for the other Gameplay maps, per player count.
+const PTB_MIN_ALIENS: u32 = 1;
+const PTB_MAX_ALIENS: u32 = 5;
+const PTB_MIN_TRAPS: u32 = 0;
+const PTB_MAX_TRAPS: u32 = 10;
+const PTB_MIN_TESTERS: u32 = 1;
+const PTB_MAX_TESTERS: u32 = 10;
+const PTB_MIN_COOLDOWN: u32 = 0;
+const PTB_MAX_COOLDOWN: u32 = 60;
 
 /// TMP2 save data inside the Proton prefix. The settings manager is stored as a
 /// JSON string inside this JSON file, which is why both shapes are handled.
@@ -75,6 +97,8 @@ pub(crate) struct Tmp2TimersRecord {
 #[serde(rename_all = "camelCase")]
 pub(crate) struct ModsState {
     pub schema: u32,
+    /// Whole-file record for `PushTheButtonTuneables.jet`: the round timer,
+    /// aliens, traps and testers all share this backup and hash gate.
     #[serde(default)]
     pub ptb_timer: Option<PtbTimerRecord>,
     #[serde(default)]
@@ -299,6 +323,78 @@ fn ptb_tuneables_path(game_root: &Path) -> PathBuf {
     game_root.join(PTB_TUNEABLES)
 }
 
+fn read_ptb_tuneables(game_root: &Path) -> Result<Value, String> {
+    let path = ptb_tuneables_path(game_root);
+    let contents =
+        fs::read(&path).map_err(|error| format!("Could not read {}: {error}", path.display()))?;
+    serde_json::from_slice(&contents)
+        .map_err(|error| format!("{} is not valid JSON: {error}", path.display()))
+}
+
+/// The Gameplay object: `content[0]` holds every setting this module edits.
+fn ptb_gameplay(value: &Value) -> Result<&serde_json::Map<String, Value>, String> {
+    value
+        .get("content")
+        .and_then(Value::as_array)
+        .and_then(|content| content.first())
+        .and_then(Value::as_object)
+        .ok_or_else(|| "PushTheButtonTuneables.jet does not contain content[0].".to_string())
+}
+
+fn ptb_gameplay_mut(value: &mut Value) -> Result<&mut serde_json::Map<String, Value>, String> {
+    value
+        .get_mut("content")
+        .and_then(Value::as_array_mut)
+        .and_then(|content| content.first_mut())
+        .and_then(Value::as_object_mut)
+        .ok_or_else(|| "PushTheButtonTuneables.jet does not contain content[0].".to_string())
+}
+
+/// Numeric entries of a per-player-count map. Non-numeric entries are left in
+/// the file but not reported (same tolerance as the timer).
+fn read_u32_values(object: &serde_json::Map<String, Value>) -> BTreeMap<String, u32> {
+    object
+        .iter()
+        .filter_map(|(players, value)| {
+            value
+                .as_u64()
+                .and_then(|value| u32::try_from(value).ok())
+                .map(|value| (players.clone(), value))
+        })
+        .collect()
+}
+
+/// Read `content[0].<field>` as a player-count map.
+fn ptb_player_map(value: &Value, field: &str) -> Result<BTreeMap<String, u32>, String> {
+    let gameplay = ptb_gameplay(value)?;
+    let object = gameplay
+        .get(field)
+        .and_then(Value::as_object)
+        .ok_or_else(|| {
+            format!("PushTheButtonTuneables.jet does not contain content[0].{field}.")
+        })?;
+    Ok(read_u32_values(object))
+}
+
+/// Write player-count entries into `content[0].<field>`, keeping every other key.
+fn write_ptb_player_map(
+    value: &mut Value,
+    field: &str,
+    entries: &BTreeMap<String, u32>,
+) -> Result<(), String> {
+    let gameplay = ptb_gameplay_mut(value)?;
+    let object = gameplay
+        .get_mut(field)
+        .and_then(Value::as_object_mut)
+        .ok_or_else(|| {
+            format!("PushTheButtonTuneables.jet does not contain content[0].{field}.")
+        })?;
+    for (players, number) in entries {
+        object.insert(players.clone(), Value::from(*number));
+    }
+    Ok(())
+}
+
 fn validate_ptb_timer(timer: &BTreeMap<String, u32>) -> Result<(), String> {
     if timer.is_empty() {
         return Err("Choose at least one player count for the Push the Button timer.".into());
@@ -321,18 +417,6 @@ fn validate_ptb_timer(timer: &BTreeMap<String, u32>) -> Result<(), String> {
     Ok(())
 }
 
-fn ptb_timer_object(value: &Value) -> Result<&serde_json::Map<String, Value>, String> {
-    value
-        .get("content")
-        .and_then(Value::as_array)
-        .and_then(|content| content.first())
-        .and_then(|entry| entry.get(PTB_TIMER_FIELD))
-        .and_then(Value::as_object)
-        .ok_or_else(|| {
-            format!("PushTheButtonTuneables.jet does not contain content[0].{PTB_TIMER_FIELD}.")
-        })
-}
-
 fn ptb_timer_object_mut(value: &mut Value) -> Result<&mut serde_json::Map<String, Value>, String> {
     value
         .get_mut("content")
@@ -348,34 +432,22 @@ fn ptb_timer_object_mut(value: &mut Value) -> Result<&mut serde_json::Map<String
 /// Read the current round timer. Entries whose value is not a number are kept
 /// in the file but not reported here.
 pub(crate) fn get_ptb_game_timer(game_root: &Path) -> Result<BTreeMap<String, u32>, String> {
-    let path = ptb_tuneables_path(game_root);
-    let contents =
-        fs::read(&path).map_err(|error| format!("Could not read {}: {error}", path.display()))?;
-    let tuneables: Value = serde_json::from_slice(&contents)
-        .map_err(|error| format!("{} is not valid JSON: {error}", path.display()))?;
-    let timers = ptb_timer_object(&tuneables)?;
-    Ok(timers
-        .iter()
-        .filter_map(|(players, minutes)| {
-            minutes
-                .as_u64()
-                .and_then(|minutes| u32::try_from(minutes).ok())
-                .map(|minutes| (players.clone(), minutes))
-        })
-        .collect())
+    ptb_player_map(&read_ptb_tuneables(game_root)?, PTB_TIMER_FIELD)
 }
 
-/// Change the round timer. Only the given player counts are changed; every
-/// other field, content entry and timer entry is preserved. The first write
-/// backs up the original bytes, later writes require the file to still match
-/// the launcher's last write (or the original), and the backup is never
-/// overwritten.
-pub(crate) fn set_ptb_game_timer(
+/// Shared write path for every mod that edits the tuneables file: one lock, one
+/// whole-file backup and one record for all of them, so the first write backs
+/// up the original bytes and every later write (any group) requires the file to
+/// still match the launcher's last write.
+fn apply_ptb_tuneables<F>(
     game_root: &Path,
-    minutes_by_players: &BTreeMap<String, u32>,
     app_data_dir: &Path,
-) -> Result<(), String> {
-    validate_ptb_timer(minutes_by_players)?;
+    label: &str,
+    apply: F,
+) -> Result<(), String>
+where
+    F: FnOnce(&mut Value) -> Result<(), String>,
+{
     let path = ptb_tuneables_path(game_root);
     let key = store::install_key(game_root);
     let _lock = store::InstallLock::acquire(app_data_dir, &key)?;
@@ -387,10 +459,9 @@ pub(crate) fn set_ptb_game_timer(
 
     if let Some(record) = &state.ptb_timer {
         if current_hash != record.applied_hash && current_hash != record.original_hash {
-            return Err(
-                "The Push the Button timer file changed outside the launcher. It was left untouched so another mod or a game update is not overwritten."
-                    .into(),
-            );
+            return Err(format!(
+                "The {label} changed outside the launcher. It was left untouched so another mod or a game update is not overwritten."
+            ));
         }
     }
 
@@ -400,7 +471,7 @@ pub(crate) fn set_ptb_game_timer(
             &key,
             &record.backup_path,
             &record.original_hash,
-            "Push the Button timer file",
+            label,
         )?,
         _ => ensure_backup(
             app_data_dir,
@@ -413,10 +484,7 @@ pub(crate) fn set_ptb_game_timer(
 
     let mut tuneables: Value = serde_json::from_slice(&current)
         .map_err(|error| format!("{} is not valid JSON: {error}", path.display()))?;
-    let timers = ptb_timer_object_mut(&mut tuneables)?;
-    for (players, minutes) in minutes_by_players {
-        timers.insert(players.clone(), Value::from(*minutes));
-    }
+    apply(&mut tuneables)?;
     let updated = serde_json::to_vec_pretty(&tuneables)
         .map_err(|error| format!("Could not encode {}: {error}", path.display()))?;
     let applied_hash = store::hash_bytes(&updated);
@@ -425,10 +493,9 @@ pub(crate) fn set_ptb_game_timer(
     let fresh = fs::read(&path)
         .map_err(|error| format!("Could not re-read {}: {error}", path.display()))?;
     if fresh != current {
-        return Err(
-            "The Push the Button timer file changed while the launcher was preparing the change. Nothing was written."
-                .into(),
-        );
+        return Err(format!(
+            "The {label} changed while the launcher was preparing the change. Nothing was written."
+        ));
     }
 
     // Record first, write second: if the write fails the record still points at
@@ -442,6 +509,27 @@ pub(crate) fn set_ptb_game_timer(
     });
     write_state(app_data_dir, &key, &state)?;
     store::atomic_write(&path, &updated)
+}
+
+/// Change the round timer. Only the given player counts are changed; every
+/// other field, content entry and timer entry is preserved. The first write
+/// backs up the original bytes, later writes require the file to still match
+/// the launcher's last write (or the original), and the backup is never
+/// overwritten.
+pub(crate) fn set_ptb_game_timer(
+    game_root: &Path,
+    minutes_by_players: &BTreeMap<String, u32>,
+    app_data_dir: &Path,
+) -> Result<(), String> {
+    validate_ptb_timer(minutes_by_players)?;
+    let label = "Push the Button timer file";
+    apply_ptb_tuneables(game_root, app_data_dir, label, |tuneables| {
+        let timers = ptb_timer_object_mut(tuneables)?;
+        for (players, minutes) in minutes_by_players {
+            timers.insert(players.clone(), Value::from(*minutes));
+        }
+        Ok(())
+    })
 }
 
 /// True when a launcher-made backup of the timer file exists for this install.
@@ -472,10 +560,10 @@ pub(crate) fn restore_ptb_game_timer(game_root: &Path, app_data_dir: &Path) -> R
     let _lock = store::InstallLock::acquire(app_data_dir, &key)?;
 
     let state = read_state(app_data_dir, &key)?.ok_or_else(|| {
-        "There is no launcher-managed Push the Button timer change to restore.".to_string()
+        "There is no launcher-managed Push the Button tuneables change to restore.".to_string()
     })?;
     let record = state.ptb_timer.ok_or_else(|| {
-        "There is no launcher-managed Push the Button timer change to restore.".to_string()
+        "There is no launcher-managed Push the Button tuneables change to restore.".to_string()
     })?;
 
     let current =
@@ -483,7 +571,7 @@ pub(crate) fn restore_ptb_game_timer(game_root: &Path, app_data_dir: &Path) -> R
     let current_hash = store::hash_bytes(&current);
     if current_hash != record.applied_hash && current_hash != record.original_hash {
         return Err(
-            "The Push the Button timer file changed outside the launcher. It was not overwritten; the launcher backup is still available."
+            "The Push the Button tuneables file changed outside the launcher. It was not overwritten; the launcher backup is still available."
                 .into(),
         );
     }
@@ -496,16 +584,259 @@ pub(crate) fn restore_ptb_game_timer(game_root: &Path, app_data_dir: &Path) -> R
         &key,
         &record.backup_path,
         &record.original_hash,
-        "Push the Button timer file",
+        "Push the Button tuneables file",
     )?;
     let backup = fs::read(&backup_path).map_err(|error| {
         format!(
-            "Could not read the launcher's Push the Button timer backup {}: {error}",
+            "Could not read the launcher's Push the Button tuneables backup {}: {error}",
             backup_path.display()
         )
     })?;
     store::atomic_write(&path, &backup)?;
     remove_state(app_data_dir, &key)
+}
+
+// ---------------------------------------------------------------------------
+// Push the Button aliens, traps and testers
+// ---------------------------------------------------------------------------
+
+/// Validate a per-player-count map that is written as a whole: every entry must
+/// name a supported player count and stay within `min..=max`, or nothing is
+/// written.
+fn validate_ptb_player_values(
+    values: &BTreeMap<String, u32>,
+    label: &str,
+    min: u32,
+    max: u32,
+) -> Result<(), String> {
+    if values.is_empty() {
+        return Err(format!(
+            "Choose at least one player count for the Push the Button {label}."
+        ));
+    }
+    for (players, value) in values {
+        let count: u32 = players
+            .parse()
+            .map_err(|_| format!("Push the Button player count {players:?} is not a number."))?;
+        if !(PTB_MIN_PLAYERS..=PTB_MAX_PLAYERS).contains(&count) {
+            return Err(format!(
+                "Push the Button supports {PTB_MIN_PLAYERS} to {PTB_MAX_PLAYERS} players, not {count}."
+            ));
+        }
+        if !(min..=max).contains(value) {
+            return Err(format!(
+                "The Push the Button {label} for {count} players must be {min} to {max}, not {value}."
+            ));
+        }
+    }
+    Ok(())
+}
+
+fn ptb_testers_object(value: &Value) -> Result<&serde_json::Map<String, Value>, String> {
+    ptb_gameplay(value)?
+        .get(PTB_TEST_CONFIG_FIELD)
+        .and_then(Value::as_object)
+        .ok_or_else(|| {
+            format!(
+                "PushTheButtonTuneables.jet does not contain content[0].{PTB_TEST_CONFIG_FIELD}."
+            )
+        })
+}
+
+fn ptb_pod_field_path(pod: &str, field: &str) -> String {
+    format!("content[0].{PTB_TEST_CONFIG_FIELD}.{pod}.{field}")
+}
+
+/// Read one map inside a test pod, e.g. its `numTestersPerPlayer`.
+fn ptb_pod_map(value: &Value, pod: &str, field: &str) -> Result<BTreeMap<String, u32>, String> {
+    let object = ptb_testers_object(value)?
+        .get(pod)
+        .and_then(Value::as_object)
+        .and_then(|entry| entry.get(field))
+        .and_then(Value::as_object)
+        .ok_or_else(|| {
+            format!(
+                "PushTheButtonTuneables.jet does not contain {}.",
+                ptb_pod_field_path(pod, field)
+            )
+        })?;
+    Ok(read_u32_values(object))
+}
+
+/// Write one map inside a test pod, keeping the pod's other keys.
+fn write_ptb_pod_map(
+    value: &mut Value,
+    pod: &str,
+    field: &str,
+    entries: &BTreeMap<String, u32>,
+) -> Result<(), String> {
+    let object = ptb_gameplay_mut(value)?
+        .get_mut(PTB_TEST_CONFIG_FIELD)
+        .and_then(Value::as_object_mut)
+        .ok_or_else(|| {
+            format!(
+                "PushTheButtonTuneables.jet does not contain content[0].{PTB_TEST_CONFIG_FIELD}."
+            )
+        })?
+        .get_mut(pod)
+        .and_then(Value::as_object_mut)
+        .and_then(|entry| entry.get_mut(field))
+        .and_then(Value::as_object_mut)
+        .ok_or_else(|| {
+            format!(
+                "PushTheButtonTuneables.jet does not contain {}.",
+                ptb_pod_field_path(pod, field)
+            )
+        })?;
+    for (players, count) in entries {
+        object.insert(players.clone(), Value::from(*count));
+    }
+    Ok(())
+}
+
+/// Read one pod's `numTestersPerPlayer` map.
+fn ptb_testers_map(value: &Value, pod: &str) -> Result<BTreeMap<String, u32>, String> {
+    ptb_pod_map(value, pod, PTB_TESTERS_FIELD)
+}
+
+/// Write one pod's `numTestersPerPlayer` entries, keeping the pod's other keys.
+fn write_ptb_testers_map(
+    value: &mut Value,
+    pod: &str,
+    entries: &BTreeMap<String, u32>,
+) -> Result<(), String> {
+    write_ptb_pod_map(value, pod, PTB_TESTERS_FIELD, entries)
+}
+
+fn validate_ptb_testers(testers: &BTreeMap<String, BTreeMap<String, u32>>) -> Result<(), String> {
+    if testers.is_empty() {
+        return Err("Choose at least one test pod for the Push the Button testers.".into());
+    }
+    for (pod, values) in testers {
+        if !PTB_TESTER_PODS.contains(&pod.as_str()) {
+            return Err(format!(
+                "The launcher only edits testers for {} pods, not {pod}.",
+                PTB_TESTER_PODS.join(", ")
+            ));
+        }
+        validate_ptb_player_values(
+            values,
+            "testers per player",
+            PTB_MIN_TESTERS,
+            PTB_MAX_TESTERS,
+        )?;
+    }
+    Ok(())
+}
+
+/// Aliens per player count.
+pub(crate) fn get_ptb_aliens(game_root: &Path) -> Result<BTreeMap<String, u32>, String> {
+    ptb_player_map(&read_ptb_tuneables(game_root)?, PTB_ALIENS_FIELD)
+}
+
+/// Traps per alien per player count.
+pub(crate) fn get_ptb_traps(game_root: &Path) -> Result<BTreeMap<String, u32>, String> {
+    ptb_player_map(&read_ptb_tuneables(game_root)?, PTB_TRAPS_FIELD)
+}
+
+/// Testers per player per test pod, keyed by pod then player count. A pod
+/// missing from the file is skipped rather than failing the whole read.
+pub(crate) fn get_ptb_testers(
+    game_root: &Path,
+) -> Result<BTreeMap<String, BTreeMap<String, u32>>, String> {
+    let tuneables = read_ptb_tuneables(game_root)?;
+    // Check the container first so a wrong path is an error, not an empty map.
+    ptb_testers_object(&tuneables)?;
+    let mut testers = BTreeMap::new();
+    for pod in PTB_TESTER_PODS {
+        if let Ok(values) = ptb_testers_map(&tuneables, pod) {
+            testers.insert(pod.to_string(), values);
+        }
+    }
+    Ok(testers)
+}
+
+/// Change the aliens per player count. Shares the tuneables backup record with
+/// the timer.
+pub(crate) fn set_ptb_aliens(
+    game_root: &Path,
+    aliens: &BTreeMap<String, u32>,
+    app_data_dir: &Path,
+) -> Result<(), String> {
+    validate_ptb_player_values(aliens, "aliens", PTB_MIN_ALIENS, PTB_MAX_ALIENS)?;
+    apply_ptb_tuneables(
+        game_root,
+        app_data_dir,
+        "Push the Button tuneables file",
+        |tuneables| write_ptb_player_map(tuneables, PTB_ALIENS_FIELD, aliens),
+    )
+}
+
+/// The Bioscanner (CodeWord) cooldown per player count.
+pub(crate) fn get_ptb_cooldown(game_root: &Path) -> Result<BTreeMap<String, u32>, String> {
+    ptb_pod_map(
+        &read_ptb_tuneables(game_root)?,
+        PTB_COOLDOWN_POD,
+        PTB_COOLDOWN_FIELD,
+    )
+}
+
+/// Change the traps per alien per player count. Shares the tuneables backup
+/// record with the timer.
+pub(crate) fn set_ptb_traps(
+    game_root: &Path,
+    traps: &BTreeMap<String, u32>,
+    app_data_dir: &Path,
+) -> Result<(), String> {
+    validate_ptb_player_values(traps, "traps per alien", PTB_MIN_TRAPS, PTB_MAX_TRAPS)?;
+    apply_ptb_tuneables(
+        game_root,
+        app_data_dir,
+        "Push the Button tuneables file",
+        |tuneables| write_ptb_player_map(tuneables, PTB_TRAPS_FIELD, traps),
+    )
+}
+
+/// Change the Bioscanner cooldown per player count. Shares the tuneables
+/// backup record with the timer.
+pub(crate) fn set_ptb_cooldown(
+    game_root: &Path,
+    cooldown: &BTreeMap<String, u32>,
+    app_data_dir: &Path,
+) -> Result<(), String> {
+    validate_ptb_player_values(
+        cooldown,
+        "scanner cooldown",
+        PTB_MIN_COOLDOWN,
+        PTB_MAX_COOLDOWN,
+    )?;
+    apply_ptb_tuneables(
+        game_root,
+        app_data_dir,
+        "Push the Button tuneables file",
+        |tuneables| write_ptb_pod_map(tuneables, PTB_COOLDOWN_POD, PTB_COOLDOWN_FIELD, cooldown),
+    )
+}
+
+/// Change testers for the given pods. Pods not in `testers` are left as they
+/// are, and each pod keeps its other keys.
+pub(crate) fn set_ptb_testers(
+    game_root: &Path,
+    testers: &BTreeMap<String, BTreeMap<String, u32>>,
+    app_data_dir: &Path,
+) -> Result<(), String> {
+    validate_ptb_testers(testers)?;
+    apply_ptb_tuneables(
+        game_root,
+        app_data_dir,
+        "Push the Button tuneables file",
+        |tuneables| {
+            for (pod, values) in testers {
+                write_ptb_testers_map(tuneables, pod, values)?;
+            }
+            Ok(())
+        },
+    )
 }
 
 // ---------------------------------------------------------------------------

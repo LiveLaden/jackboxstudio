@@ -222,6 +222,187 @@ fn ptb_timer_refuses_when_the_file_is_missing() {
 }
 
 // ---------------------------------------------------------------------------
+// Push the Button aliens, traps and testers
+// ---------------------------------------------------------------------------
+
+const FULL_TUNEABLES: &str = r#"{
+  "content": [
+    {
+      "id": "Gameplay",
+      "gameTimerInMinutesPerPlayer": { "4": 5, "5": 8 },
+      "numAliensPerPlayer": { "4": 1, "5": 2, "6": 2, "7": 3, "8": 3, "9": 3, "10": 3 },
+      "trapsPerAlienPerPlayer": { "4": 2, "5": 2, "6": 2, "7": 2, "8": 2, "9": 2, "10": 2 },
+      "testConfig": {
+        "Writing": { "numTestersPerPlayer": { "4": 2, "5": 2 }, "keep": 1 },
+        "Drawing": { "numTestersPerPlayer": { "4": 2 }, "keep": 2 },
+        "Rating": { "numTestersPerPlayer": { "4": 2 } },
+        "Morality": { "numTestersPerPlayer": { "4": 2 } },
+        "CodeWord": { "numTestersPerPlayer": { "4": 2 }, "cooldownPerPlayer": { "4": 5 } },
+        "PushTheButton": { "numVotesNeededToPassPerPlayer": { "4": 2 }, "numPlayersToIsolatePerPlayer": { "4": 1 } }
+      },
+      "otherSetting": "keep-me"
+    },
+    { "id": "second-entry", "untouched": true }
+  ]
+}"#;
+
+fn full_ptb_root(parent: &Path) -> PathBuf {
+    let root = parent.join("The Jackbox Party Pack 6");
+    let file = root.join(PTB_TUNEABLES);
+    fs::create_dir_all(file.parent().unwrap()).unwrap();
+    fs::write(&file, FULL_TUNEABLES).unwrap();
+    root
+}
+
+fn testers(entries: &[(&str, &[(&str, u32)])]) -> BTreeMap<String, BTreeMap<String, u32>> {
+    entries
+        .iter()
+        .map(|(pod, values)| {
+            let map = values
+                .iter()
+                .map(|(players, count)| (players.to_string(), *count))
+                .collect();
+            (pod.to_string(), map)
+        })
+        .collect()
+}
+
+#[test]
+fn ptb_gameplay_mods_round_trip_and_share_one_backup() {
+    let temp = tempdir().unwrap();
+    let root = full_ptb_root(temp.path());
+    let app = temp.path().join("launcher-data");
+    let key = store::install_key(&root);
+    let file = root.join(PTB_TUNEABLES);
+
+    assert_eq!(get_ptb_aliens(&root).unwrap().get("10"), Some(&3));
+    assert_eq!(get_ptb_traps(&root).unwrap().get("4"), Some(&2));
+    assert_eq!(
+        get_ptb_testers(&root).unwrap()["Writing"].get("5"),
+        Some(&2)
+    );
+    assert_eq!(get_ptb_cooldown(&root).unwrap().get("4"), Some(&5));
+
+    // Four different writes, one shared backup of the original file.
+    set_ptb_game_timer(&root, &timer(&[("4", 12)]), &app).unwrap();
+    set_ptb_aliens(&root, &timer(&[("4", 2), ("10", 4)]), &app).unwrap();
+    set_ptb_traps(&root, &timer(&[("4", 0), ("10", 10)]), &app).unwrap();
+    set_ptb_testers(
+        &root,
+        &testers(&[("Writing", &[("4", 6)]), ("CodeWord", &[("4", 3)])]),
+        &app,
+    )
+    .unwrap();
+    set_ptb_cooldown(&root, &timer(&[("4", 8), ("10", 0)]), &app).unwrap();
+
+    let backups = backup_files(&app, &key);
+    assert_eq!(backups.len(), 1);
+    assert_eq!(fs::read(&backups[0]).unwrap(), FULL_TUNEABLES.as_bytes());
+
+    let written: Value = serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
+    let gameplay = &written["content"][0];
+    assert_eq!(gameplay[PTB_TIMER_FIELD], json!({ "4": 12, "5": 8 }));
+    assert_eq!(
+        gameplay[PTB_ALIENS_FIELD],
+        json!({ "4": 2, "5": 2, "6": 2, "7": 3, "8": 3, "9": 3, "10": 4 })
+    );
+    assert_eq!(
+        gameplay[PTB_TRAPS_FIELD],
+        json!({ "4": 0, "5": 2, "6": 2, "7": 2, "8": 2, "9": 2, "10": 10 })
+    );
+    // Only the given pods changed; sibling keys and the out-of-scope pod stay.
+    assert_eq!(
+        gameplay[PTB_TEST_CONFIG_FIELD]["Writing"],
+        json!({ "numTestersPerPlayer": { "4": 6, "5": 2 }, "keep": 1 })
+    );
+    assert_eq!(
+        gameplay[PTB_TEST_CONFIG_FIELD]["CodeWord"],
+        json!({ "numTestersPerPlayer": { "4": 3 }, "cooldownPerPlayer": { "4": 8, "10": 0 } })
+    );
+    assert_eq!(
+        gameplay[PTB_TEST_CONFIG_FIELD]["PushTheButton"],
+        json!({ "numVotesNeededToPassPerPlayer": { "4": 2 }, "numPlayersToIsolatePerPlayer": { "4": 1 } })
+    );
+    assert_eq!(gameplay["otherSetting"], "keep-me");
+    assert_eq!(
+        written["content"][1],
+        json!({ "id": "second-entry", "untouched": true })
+    );
+
+    // One restore brings every group, timer included, back byte for byte.
+    restore_ptb_game_timer(&root, &app).unwrap();
+    assert_eq!(fs::read(&file).unwrap(), FULL_TUNEABLES.as_bytes());
+}
+
+#[test]
+fn ptb_gameplay_mods_validate_bounds_and_pods() {
+    let temp = tempdir().unwrap();
+    let root = full_ptb_root(temp.path());
+    let app = temp.path().join("launcher-data");
+
+    for bad in [
+        timer(&[("4", 0), ("5", 2)]),
+        timer(&[("4", 6)]),
+        timer(&[("3", 2)]),
+        timer(&[("11", 2)]),
+        BTreeMap::new(),
+    ] {
+        assert!(set_ptb_aliens(&root, &bad, &app).is_err(), "aliens {bad:?}");
+    }
+    for bad in [timer(&[("4", 11)]), timer(&[("4", 0), ("5", 11)])] {
+        assert!(set_ptb_traps(&root, &bad, &app).is_err(), "traps {bad:?}");
+    }
+    for bad in [
+        timer(&[("4", 61)]),
+        timer(&[("4", 0), ("11", 3)]),
+        BTreeMap::new(),
+    ] {
+        assert!(
+            set_ptb_cooldown(&root, &bad, &app).is_err(),
+            "cooldown {bad:?}"
+        );
+    }
+    for bad in [
+        testers(&[("Writing", &[("4", 0)])]),
+        testers(&[("Writing", &[("4", 11)])]),
+        testers(&[("Writing", &[])]),
+        testers(&[("PushTheButton", &[("4", 2)])]),
+        testers(&[("Nope", &[("4", 2)])]),
+        BTreeMap::new(),
+    ] {
+        assert!(
+            set_ptb_testers(&root, &bad, &app).is_err(),
+            "testers {bad:?}"
+        );
+    }
+
+    // Everything was rejected before any write.
+    assert_eq!(
+        fs::read(root.join(PTB_TUNEABLES)).unwrap(),
+        FULL_TUNEABLES.as_bytes()
+    );
+    assert!(backup_files(&app, &store::install_key(&root)).is_empty());
+}
+
+#[test]
+fn ptb_gameplay_mods_refuse_external_changes() {
+    let temp = tempdir().unwrap();
+    let root = full_ptb_root(temp.path());
+    let app = temp.path().join("launcher-data");
+    let file = root.join(PTB_TUNEABLES);
+
+    set_ptb_aliens(&root, &timer(&[("4", 2)]), &app).unwrap();
+    fs::write(&file, br#"{"content":[{"numAliensPerPlayer":{"4":9}}]}"#).unwrap();
+
+    assert!(set_ptb_traps(&root, &timer(&[("4", 3)]), &app).is_err());
+    assert!(set_ptb_testers(&root, &testers(&[("Writing", &[("4", 3)])]), &app).is_err());
+    assert_eq!(
+        fs::read(&file).unwrap(),
+        br#"{"content":[{"numAliensPerPlayer":{"4":9}}]}"#
+    );
+}
+
+// ---------------------------------------------------------------------------
 // TMP2 extended timers
 // ---------------------------------------------------------------------------
 

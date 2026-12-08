@@ -1026,6 +1026,27 @@
   font-size: 8px;
 }
 
+/* Tuning groups under the round timer */
+
+.ptb-tuning-block {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.ptb-tuning-block .ptb-timer-grid,
+.ptb-tuning-block .ptb-segmented {
+  margin-top: 0;
+}
+
+.ptb-tuning-title {
+  color: var(--cream-dim);
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 0.55px;
+  text-transform: uppercase;
+}
+
 /* ---------------------------------------------------------
    Mods inside the game action card
    --------------------------------------------------------- */
@@ -1092,6 +1113,27 @@
   min-height: 25px;
   padding: 0 9px;
   font-size: 9.5px;
+}
+
+.ptb-action-players-select {
+  height: 22px;
+  border: 1px solid rgba(246, 234, 216, 0.12);
+  border-radius: 5px;
+  background: rgba(9, 4, 10, 0.4);
+  color: var(--cream-dim);
+  font-family: var(--mono);
+  font-size: 8.5px;
+  padding: 0 3px;
+}
+
+.ptb-action-players-select:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 1px;
+}
+
+.ptb-action-players-select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 
 .ptb-action-time {
