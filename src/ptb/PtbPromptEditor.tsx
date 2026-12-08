@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import VoicePreviewButton from '../VoicePreviewButton'
+import TrashIcon from '../icons/Trash'
 import {
   DIFFICULTY_LABELS,
   MAX_DECOY_CHARS,
@@ -52,11 +53,8 @@ export default function PtbPromptEditor({
   return (
     <div className="prompt-editor ptb-prompt-editor">
       <div className="editor-card-top">
-        <div>
-          <div className="editor-kicker">
-            {meta.label.toUpperCase()} · PROMPT {String(poolIndex + 1).padStart(2, '0')}
-          </div>
-          <h3>Make it land.</h3>
+        <div className="editor-kicker">
+          {meta.label.toUpperCase()} · PROMPT {String(poolIndex + 1).padStart(2, '0')}
         </div>
         <button
           className="icon-button delete-button"
@@ -64,7 +62,7 @@ export default function PtbPromptEditor({
           aria-label="Delete prompt"
           title="Delete prompt"
         >
-          ⌫
+          <TrashIcon />
         </button>
       </div>
 
@@ -86,9 +84,6 @@ export default function PtbPromptEditor({
               </option>
             ))}
           </select>
-          <span className="ptb-hint">
-            {pristine ? 'Pick a pool before you start writing.' : 'Pool is fixed once you start writing.'}
-          </span>
         </div>
 
         <div className="ptb-field">
@@ -129,8 +124,7 @@ export default function PtbPromptEditor({
         aria-invalid={textIssue ? true : undefined}
         aria-describedby={textIssue ? `${ids}-text-error` : `${ids}-text-foot`}
       />
-      <div className="input-foot" id={`${ids}-text-foot`}>
-        <span>{meta.cap}-character cap for {meta.label.toLowerCase()}</span>
+      <div className="input-foot input-foot-count" id={`${ids}-text-foot`}>
         <span className={textOver ? 'ptb-counter over' : 'ptb-counter'}>
           {charCount(prompt.text)}/{meta.cap}
         </span>
@@ -149,7 +143,7 @@ export default function PtbPromptEditor({
 
       <details className="spoken-field ptb-spoken-field">
         <summary>
-          Spoken as <span>Optional · the offline voice reads this instead</span>
+          Spoken as
         </summary>
         <textarea
           className="prompt-input spoken-input"
@@ -161,18 +155,14 @@ export default function PtbPromptEditor({
           placeholder="Uses the prompt text unless you change it"
           aria-invalid={spokenIssue ? true : undefined}
         />
-        <div className="ptb-hint">
-          The offline voice speaks only this line, never the prompt text. English only.
+        <div className="ptb-hint ptb-hint-count">
           <span className="ptb-spoken-count">{spokenCount}/{MAX_SPOKEN_CHARS}</span>
         </div>
         {spokenIssue && <div className="ptb-field-error">{spokenIssue.message}</div>}
       </details>
 
       <div className="answer-heading">
-        <div>
-          <span className="field-label">{meta.decoyHeading}</span>
-          <span className="answer-instruction">{meta.decoyHint}</span>
-        </div>
+        <span className="field-label">{meta.decoyHeading}</span>
         <span className="answer-key">{MAX_DECOY_CHARS} MAX</span>
       </div>
       <div className="answer-list">
@@ -202,17 +192,6 @@ export default function PtbPromptEditor({
             </div>
           )
         })}
-      </div>
-
-      <div className="editor-tip">
-        <span>✦</span>
-        {prompt.kind === 'morality'
-          ? 'The three choices are the whole argument. Make each one defensible.'
-          : prompt.kind === 'drawing'
-            ? 'Short and visual reads best. Leave room for the drawing.'
-            : prompt.kind === 'rating'
-              ? 'Make it a statement the room can argue both ways on.'
-              : 'Short prompts land harder. Write one the room can finish in a line.'}
       </div>
     </div>
   )

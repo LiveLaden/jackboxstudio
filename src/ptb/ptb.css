@@ -96,8 +96,8 @@
 .ptb-pool-head {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 4px 5px 6px;
+  gap: 6px;
+  padding: 3px 4px 5px 6px;
 }
 
 .ptb-pool-toggle {
@@ -107,24 +107,21 @@
   align-items: center;
   gap: 8px;
   border: 0;
+  border-radius: 5px;
   background: transparent;
   color: inherit;
-  padding: 0;
+  padding: 4px 2px;
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
 
-.ptb-pool-chevron {
-  flex: 0 0 auto;
-  color: var(--muted);
-  font-size: 9px;
-  line-height: 1;
-  transition: transform 160ms ease;
+.ptb-pool-toggle:hover .ptb-pool-name {
+  color: var(--cream);
 }
 
-.ptb-pool-toggle[aria-expanded='false'] .ptb-pool-chevron {
-  transform: rotate(-90deg);
+.ptb-pool[data-collapsed='true'] .ptb-pool-dot {
+  opacity: 0.4;
 }
 
 .ptb-pool-body {
@@ -166,36 +163,40 @@
 .ptb-pool-name {
   color: var(--cream-dim);
   font-family: var(--mono);
-  font-size: 8.5px;
+  font-size: 9.5px;
   font-weight: 700;
   letter-spacing: 1.2px;
   text-transform: uppercase;
+  transition: color 130ms ease;
 }
 
 .ptb-pool-count {
   margin-left: auto;
-  min-width: 18px;
+  min-width: 20px;
   border-radius: 999px;
   background: rgba(246, 234, 216, 0.07);
   color: var(--muted);
-  padding: 1px 5px;
+  padding: 1px 6px;
   font-family: var(--mono);
-  font-size: 8.5px;
+  font-size: 9px;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
 
 .ptb-pool-add {
-  width: 20px;
-  height: 20px;
-  flex: 0 0 20px;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
   display: grid;
   place-items: center;
+  padding: 0;
   border: 1px solid rgba(246, 234, 216, 0.14);
   border-radius: 5px;
   background: transparent;
   color: var(--cream-dim);
-  font-size: 12px;
+  font-family: var(--mono);
+  font-size: 14px;
+  font-weight: 400;
   line-height: 1;
   cursor: pointer;
   transition:
@@ -386,6 +387,10 @@
   font-size: 8.5px;
   line-height: 1.5;
   margin-top: 5px;
+}
+
+.ptb-hint-count {
+  justify-content: flex-end;
 }
 
 .ptb-spoken-count {
@@ -1019,6 +1024,149 @@
   flex: 0 0 auto;
   color: var(--muted);
   font-size: 8px;
+}
+
+/* ---------------------------------------------------------
+   Mods inside the game action card
+   --------------------------------------------------------- */
+
+.ptb-action-mods {
+  display: grid;
+}
+
+.ptb-action-mod-row {
+  border-top: 1px solid rgba(246, 234, 216, 0.08);
+}
+
+.ptb-action-mod-row:first-child {
+  border-top: 0;
+}
+
+.ptb-action-switch {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 9px 0;
+}
+
+.ptb-action-switch:hover:not(:disabled) {
+  border-color: transparent;
+  background: transparent;
+}
+
+.ptb-action-switch:hover:not(:disabled) .ptb-switch-label {
+  color: var(--lime);
+}
+
+.ptb-action-mod-time {
+  display: grid;
+  gap: 8px;
+  padding: 10px 0 1px;
+}
+
+.ptb-action-mod-time-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ptb-action-mod-label {
+  color: var(--cream);
+  font-size: 10.5px;
+  font-weight: 650;
+}
+
+.ptb-action-mod-status {
+  margin-left: auto;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.5px;
+}
+
+.ptb-action-mod-status[data-tone='changed'] {
+  color: var(--amber);
+}
+
+.ptb-action-mod-save {
+  min-height: 25px;
+  padding: 0 9px;
+  font-size: 9.5px;
+}
+
+.ptb-action-time {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.ptb-action-time-chip {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border: 1px solid rgba(246, 234, 216, 0.1);
+  border-radius: 6px;
+  background: rgba(9, 4, 10, 0.32);
+  padding: 2px 5px 2px 6px;
+  transition:
+    border-color 140ms ease,
+    background 140ms ease;
+}
+
+.ptb-action-time-chip:focus-within {
+  border-color: rgba(201, 247, 91, 0.5);
+  box-shadow: 0 0 0 2px rgba(201, 247, 91, 0.1);
+}
+
+.ptb-action-time-chip[data-changed='true'] {
+  border-color: rgba(245, 196, 81, 0.4);
+  background: rgba(245, 196, 81, 0.06);
+}
+
+.ptb-action-time-chip[data-invalid='true'] {
+  border-color: rgba(255, 145, 136, 0.5);
+}
+
+.ptb-action-time-players {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.ptb-action-time-input {
+  width: 26px;
+  height: 22px;
+  border: 0;
+  outline: none;
+  background: transparent;
+  padding: 0;
+  color: var(--cream);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.ptb-action-time-input::-webkit-outer-spin-button,
+.ptb-action-time-input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.ptb-action-time-input:disabled {
+  color: var(--muted);
+}
+
+.ptb-action-time-input::placeholder {
+  color: rgba(246, 234, 216, 0.3);
+}
+
+.ptb-action-time-unit {
+  color: var(--muted);
+  font-size: 7.5px;
 }
 
 /* ---------------------------------------------------------

@@ -1173,13 +1173,6 @@ summary:focus-visible {
   letter-spacing: -0.3px;
 }
 
-.section-subtitle {
-  display: block;
-  color: var(--muted);
-  font-size: 10px;
-  margin-top: 5px;
-}
-
 .button-add {
   min-height: 33px;
   color: var(--lime);
@@ -1278,15 +1271,7 @@ summary:focus-visible {
 .empty-state h3 {
   color: var(--cream);
   font-size: 14px;
-  margin: 6px 0 5px;
-}
-
-.empty-state p {
-  max-width: 300px;
-  color: var(--cream-dim);
-  font-size: 11.5px;
-  line-height: 1.55;
-  opacity: 0.8;
+  margin: 6px 0 0;
 }
 
 .empty-actions {
@@ -1295,21 +1280,6 @@ summary:focus-visible {
   justify-content: center;
   gap: 8px;
   margin-top: 18px;
-}
-
-.file-hint {
-  margin-top: 17px;
-  color: var(--muted);
-  font-size: 10px;
-}
-
-.file-hint code {
-  color: #e9dcc9;
-  border: 1px solid rgba(246, 234, 216, 0.12);
-  border-radius: 4px;
-  background: rgba(246, 234, 216, 0.06);
-  padding: 2px 5px;
-  font: 10px var(--mono);
 }
 
 /* ---------------------------------------------------------
@@ -1429,22 +1399,13 @@ summary:focus-visible {
 
 .editor-card-top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  margin-bottom: 19px;
+  margin-bottom: 16px;
 }
 
 .editor-kicker {
   color: var(--lime);
-  font-size: 8.5px;
-  opacity: 0.85;
-}
-
-.editor-card-top h3 {
-  margin: 5px 0 0;
-  color: var(--cream);
-  font-size: 16px;
-  letter-spacing: -0.2px;
 }
 
 .icon-button {
@@ -1513,6 +1474,10 @@ summary:focus-visible {
   margin-top: 6px;
 }
 
+.input-foot-count {
+  justify-content: flex-end;
+}
+
 .spoken-field {
   margin-top: 10px;
 }
@@ -1540,16 +1505,13 @@ summary:focus-visible {
 .answer-heading {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
+  align-items: center;
   margin-top: 18px;
   margin-bottom: 8px;
 }
 
-.answer-instruction {
-  display: block;
-  color: var(--muted);
-  font-size: 9px;
-  margin-top: -2px;
+.answer-heading .field-label {
+  margin-bottom: 0;
 }
 
 .answer-key {
@@ -1632,19 +1594,6 @@ summary:focus-visible {
   background: var(--lime);
   border-color: var(--lime);
   box-shadow: 0 0 16px -3px rgba(201, 247, 91, 0.55);
-}
-
-.editor-tip {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--muted);
-  font-size: 9.5px;
-  margin-top: 14px;
-}
-
-.editor-tip span {
-  color: var(--lime);
 }
 
 .editor-placeholder {
@@ -2009,46 +1958,9 @@ summary:focus-visible {
 }
 
 .test-bench {
-  margin-top: 16px;
-  border: 1px dashed rgba(245, 196, 81, 0.42);
-  border-radius: 8px;
-  background: linear-gradient(180deg, rgba(245, 196, 81, 0.08), rgba(245, 196, 81, 0.018));
-  padding: 12px 13px 11px;
-}
-
-.test-bench-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.test-bench-kicker {
-  color: #ffd98a;
-  font-family: var(--mono);
-  font-size: 8.5px;
-  font-weight: 700;
-  letter-spacing: 1.35px;
-}
-
-.test-bench-tag {
-  flex: 0 0 auto;
-  border: 1px solid rgba(246, 234, 216, 0.14);
-  border-radius: 999px;
-  background: rgba(9, 4, 10, 0.3);
-  color: var(--muted);
-  padding: 2px 7px;
-  font-family: var(--mono);
-  font-size: 7.5px;
-  letter-spacing: 0.5px;
-}
-
-.test-bench-copy {
-  color: var(--cream-dim);
-  font-size: 10px;
-  line-height: 1.55;
-  opacity: 0.82;
-  margin: 7px 0 10px;
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
 }
 
 .button-test {
@@ -2422,6 +2334,17 @@ summary:focus-visible {
 
 .action-choose-game {
   flex: 0 0 auto;
+}
+
+/* Optional extra block in the action card (Push the Button mods). */
+.action-mods {
+  border-top: 1px solid var(--line);
+  background: rgba(9, 4, 10, 0.18);
+  padding: 13px 22px 15px;
+}
+
+.action-mods-label {
+  margin-bottom: 3px;
 }
 
 .action-mode {
@@ -2802,12 +2725,6 @@ summary:focus-visible {
     width: 100%;
   }
 
-  .test-bench-head {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 5px;
-  }
-
   .page-heading h1 {
     font-size: 32px;
     letter-spacing: -1.5px;
@@ -2885,6 +2802,7 @@ summary:focus-visible {
   .install-path,
   .install-state,
   .install-card-actions,
+  .action-mods,
   .action-mode,
   .action-play-row {
     padding-left: 13px;

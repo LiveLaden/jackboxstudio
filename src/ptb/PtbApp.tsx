@@ -5,6 +5,7 @@ import { open, save } from '@tauri-apps/plugin-dialog'
 import PtbInstallPanel, { type PtbProgress } from './PtbInstallPanel'
 import PtbMark from './PtbMark'
 import PtbPromptEditor from './PtbPromptEditor'
+import { PtbActionMods } from './PtbMods'
 import GameActionCard from '../GameActionCard'
 import type { ActionStatus } from '../GameActionCard'
 import { PtbGameMark } from '../icons/GameMarks'
@@ -588,6 +589,13 @@ function PtbApp({ view = 'pack' }: { view?: 'pack' | 'action' }) {
                 ? 'Your prompts replace the covered pools. Restoring the original files brings the vanilla prompts back.'
                 : 'Your prompts join the built-in pools and the vanilla prompts stay.'
             }
+            mods={
+              <PtbActionMods
+                gameRoot={game?.gameRoot ?? null}
+                checking={gameChecking}
+                onNotice={setNotice}
+              />
+            }
             playLabel="Play Push the Button"
             onPlay={() => void playGame()}
           />
@@ -627,12 +635,7 @@ function PtbApp({ view = 'pack' }: { view?: 'pack' | 'action' }) {
 
           <div className="question-area ptb-prompt-area">
             <div className="section-heading">
-              <div>
-                <h2>Prompts</h2>
-                <span className="section-subtitle">
-                  Four pools · caps enforced per pool · English voice generated on install
-                </span>
-              </div>
+              <h2>Prompts</h2>
               <button
                 className="button button-add"
                 onClick={() => addPrompt('writing')}
@@ -671,9 +674,6 @@ function PtbApp({ view = 'pack' }: { view?: 'pack' | 'action' }) {
                           />
                           <span className="ptb-pool-name">{group.meta.label}</span>
                           <span className="ptb-pool-count">{group.items.length}</span>
-                          <span className="ptb-pool-chevron" aria-hidden="true">
-                            ▾
-                          </span>
                         </button>
                         <button
                           className="ptb-pool-add"
@@ -682,7 +682,7 @@ function PtbApp({ view = 'pack' }: { view?: 'pack' | 'action' }) {
                           aria-label={`Add a ${group.meta.label} prompt`}
                           title={`Add a ${group.meta.label} prompt`}
                         >
-                          ＋
+                          +
                         </button>
                       </div>
                       <div className="ptb-pool-body" id={itemsId} inert={collapsed}>
@@ -749,7 +749,6 @@ function PtbApp({ view = 'pack' }: { view?: 'pack' | 'action' }) {
                       <PtbMark />
                     </span>
                     <strong>Select a prompt to edit</strong>
-                    <span>Or add one to a pool to get started.</span>
                   </div>
                 )}
               </div>
@@ -778,18 +777,9 @@ function PtbApp({ view = 'pack' }: { view?: 'pack' | 'action' }) {
           <div className="rail-section share-panel">
             <div className="rail-icon">⇧</div>
             <h3>Share with your crew</h3>
-            <p>
-              Export a small prompt pack. Another host can load it with this launcher — no game
-              files included.
-            </p>
             <button className="button button-share" onClick={() => void exportPack()}>
               Export prompt pack <span>↗</span>
             </button>
-          </div>
-
-          <div className="rail-note">
-            <span className="note-icon">i</span>
-            <p>Only the host needs the mod. Everyone else joins the game like normal.</p>
           </div>
         </aside>
       </div>

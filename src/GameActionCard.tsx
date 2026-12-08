@@ -29,6 +29,8 @@ type GameActionCardProps = {
   replaceLabel: string
   appendLabel: string
   modeHint: string
+  /** Optional extra section rendered above the install mode, such as game mods. */
+  mods?: ReactNode
   playLabel: string
   onPlay: () => void
 }
@@ -55,6 +57,7 @@ export default function GameActionCard({
   replaceLabel,
   appendLabel,
   modeHint,
+  mods,
   playLabel,
   onPlay,
 }: GameActionCardProps) {
@@ -113,6 +116,13 @@ export default function GameActionCard({
           </button>
         )}
       </div>
+
+      {mods && (
+        <div className="action-mods">
+          <div className="action-mods-label path-label">MODS</div>
+          {mods}
+        </div>
+      )}
 
       <div className="action-mode">
         <div className="action-mode-head">

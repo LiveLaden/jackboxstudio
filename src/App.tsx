@@ -7,6 +7,7 @@ import PtbMods from './ptb/PtbMods'
 import GameActionCard from './GameActionCard'
 import type { ActionStatus, InstallMode } from './GameActionCard'
 import { PtbGameMark, Tmp2GameMark } from './icons/GameMarks'
+import TrashIcon from './icons/Trash'
 import TitleBar from './TitleBar'
 import VoicePreviewButton from './VoicePreviewButton'
 import { readChosenSid } from './voiceSettings'
@@ -988,10 +989,7 @@ function App() {
 
               <div className="question-area">
                 <div className="section-heading">
-                  <div>
-                    <h2>Questions</h2>
-                    <span className="section-subtitle">4 choices · one correct answer · English voice generated on install</span>
-                  </div>
+                  <h2>Questions</h2>
                   <button className="button button-add" onClick={addQuestion} disabled={pack.questions.length >= MAX_PACK_QUESTIONS}>
                     <span>＋</span> Add question
                   </button>
@@ -1005,13 +1003,11 @@ function App() {
                       <span className="empty-spark spark-one">✦</span>
                       <span className="empty-spark spark-two">✳</span>
                     </div>
-                    <h3>Your pack is a blank slate.</h3>
-                    <p>Add your first question or load a pack someone shared with you.</p>
+                    <h3>No questions yet</h3>
                     <div className="empty-actions">
                       <button className="button button-primary" onClick={addQuestion}>＋ Create a question</button>
                       <button className="button button-quiet" onClick={() => void choosePack()}>Load a pack</button>
                     </div>
-                    <div className="file-hint">Packs use the <code>.tmp2pack</code> format</div>
                   </div>
                 ) : (
                   <div className="question-grid">
@@ -1055,7 +1051,6 @@ function App() {
                         <div className="editor-placeholder">
                           <span className="placeholder-icon">✳</span>
                           <strong>Select a question to edit</strong>
-                          <span>Or add a new one to get started.</span>
                         </div>
                       )}
                     </div>
@@ -1117,13 +1112,7 @@ function App() {
               <div className="rail-section share-panel">
                 <div className="rail-icon">⇧</div>
                 <h3>Share with your crew</h3>
-                <p>Export a small question pack. Your friends can load it with this launcher—no game files included.</p>
                 <button className="button button-share" onClick={exportPack}>Export question pack <span>↗</span></button>
-              </div>
-
-              <div className="rail-note">
-                <span className="note-icon">i</span>
-                <p>Only the host needs the mod. Everyone else joins the game like normal.</p>
               </div>
             </aside>
           </div>
@@ -1202,11 +1191,10 @@ function PromptEditor({
   return (
     <div className="prompt-editor">
       <div className="editor-card-top">
-        <div>
-          <div className="editor-kicker">QUESTION {String(index + 1).padStart(2, '0')}</div>
-          <h3>Make it a good one.</h3>
-        </div>
-        <button className="icon-button delete-button" onClick={onDelete} aria-label="Delete question" title="Delete question">⌫</button>
+        <div className="editor-kicker">QUESTION {String(index + 1).padStart(2, '0')}</div>
+        <button className="icon-button delete-button" onClick={onDelete} aria-label="Delete question" title="Delete question">
+          <TrashIcon />
+        </button>
       </div>
       <label className="field-label" htmlFor="prompt-text">QUESTION PROMPT</label>
       <textarea
@@ -1218,9 +1206,9 @@ function PromptEditor({
         placeholder="Type your question…"
         rows={3}
       />
-      <div className="input-foot"><span>Keep it short enough for the screen</span><span>{question.text.length}/240</span></div>
+      <div className="input-foot input-foot-count"><span>{question.text.length}/240</span></div>
       <details className="spoken-field">
-        <summary>Spoken version <span>Optional · offline voice reads this</span></summary>
+        <summary>Spoken version</summary>
         <textarea
           className="prompt-input spoken-input"
           aria-label="Spoken version"
@@ -1239,10 +1227,7 @@ function PromptEditor({
       </div>
 
       <div className="answer-heading">
-        <div>
-          <span className="field-label">ANSWER CHOICES</span>
-          <span className="answer-instruction">Mark the correct answer</span>
-        </div>
+        <span className="field-label">ANSWER CHOICES</span>
         <span className="answer-key">KEY</span>
       </div>
       <div className="answer-list">
@@ -1268,17 +1253,7 @@ function PromptEditor({
           </div>
         ))}
       </div>
-      <div className="editor-tip"><span>✦</span> One correct answer. Three ways to get it wrong.</div>
-
       <div className="test-bench">
-        <div className="test-bench-head">
-          <span className="test-bench-kicker">TEST BENCH</span>
-          <span className="test-bench-tag">Replaces normal trivia only</span>
-        </div>
-        <p className="test-bench-copy">
-          Send this question into TMP2 by itself and see it in the real game. The launcher backs
-          up your original question bank and puts it back when you end the test.
-        </p>
         <button
           className="button button-test"
           onClick={onTest}

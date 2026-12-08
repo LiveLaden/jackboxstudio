@@ -671,3 +671,300 @@ export default function PtbMods() {
     </>
   )
 }
+
+type PtbActionModsProps = {
+  /** Game root of the detected Push the Button install, or null. */
+  gameRoot: string | null
+  /** True while the install is still being detected. */
+  checking: boolean
+  /** Reports write failures and confirmations through the app's notice area. */
+  onNotice: (message: string) => void
+}
+
+/**
+ * The mods block inside the Push the Button action card: skip intro, extended
+ * timers and the round timer as bare rows. Restore controls stay on Mods.
+ */
+export function PtbActionMods({ gameRoot, checking, onNotice }: PtbActionModsProps) {
+  const desktop = isTauri()
+  const [busy, setBusy] = useState(false)
+  const [introSkip, setIntroSkip] = useState<boolean | null>(null)
+  const [introError, setIntroError] = useState('')
+  const [timerLoaded, setTimerLoaded] = useState<TimerMap | null>(null)
+  const [timerDraft, setTimerDraft] = useState<Record<string, string>>({})
+  const [timerError, setTimerError] = useState('')
+  const [tmp2Extended, setTmp2Extended] = useState<boolean | null>(null)
+
+  // Intro and timer state belong to the detected install.
+  useEffect(() => {
+    if (!gameRoot) return
+    let disposed = false
+    void invoke<boolean>('mods_intro_skip_active', { path: gameRoot })
+      .then((active) => {
+        if (!disposed) {
+          setIntroSkip(active)
+          setIntroError('')
+        }
+      })
+      .catch((error) => {
+        if (!disposed) setIntroError(errorMessage(error))
+      })
+    void invoke<TimerMap>('mods_ptb_timer', { path: gameRoot })
+      .then((timer) => {
+        if (disposed) return
+        setTimerLoaded(timer)
+        setTimerDraft(draftFrom(timer))
+        setTimerError('')
+      })
+      .catch((error) => {
+        if (disposed) return
+        setTimerLoaded(null)
+        setTimerError(errorMessage(error))
+      })
+    return () => {
+      disposed = true
+    }
+  }, [gameRoot])
+
+  // TMP2 resolves its own save location in the backend.
+  useEffect(() => {
+    if (!desktop) return
+    let disposed = false
+    void invoke<boolean>('mods_tmp2_extended_timers')
+      .then((enabled) => {
+        if (!disposed) setTmp2Extended(enabled)
+      })
+      .catch(() => {
+        if (!disposed) setTmp2Extended(null)
+      })
+    return () => {
+      disposed = true
+    }
+  }, [desktop])
+
+  const gameReady = !!gameRoot
+  const introActive = gameReady ? introSkip : null
+  const timerAvailable = gameReady && timerLoaded !== null
+
+  const timerIssues = PLAYER_COUNTS.flatMap((players) => {
+    const issue = timerIssue(players, timerDraft[String(players)] ?? '')
+    return issue ? [issue] : []
+  })
+
+  /** Only rows that parse and differ from the loaded file are written. */
+  const timerChanges = PLAYER_COUNTS.flatMap((players) => {
+    const key = String(players)
+    const raw = timerDraft[key]?.trim() ?? ''
+    if (!raw) return []
+    const value = Number(raw)
+    if (!Number.isInteger(value) || value < MIN_MINUTES || value > MAX_MINUTES) return []
+    const from = timerLoaded?.[key]
+    return value === from ? [] : [{ players, from, to: value }]
+  })
+
+  const canSaveTimer =
+    gameReady &&
+    !busy &&
+    timerLoaded !== null &&
+    timerIssues.length === 0 &&
+    timerChanges.length > 0
+
+  const timeState = !gameReady
+    ? checking
+      ? 'Checking…'
+      : 'No game'
+    : timerLoaded === null
+      ? timerError
+        ? 'Unavailable'
+        : 'Reading…'
+      : timerChanges.length
+        ? `${timerChanges.length} unsaved`
+        : 'Saved'
+
+  async function toggleIntro() {
+    if (!gameRoot || introSkip === null) return
+    const next = !introSkip
+    const confirmed = window.confirm(
+      next
+        ? 'Skip the pack intro video?\n\nThis renames videos/developerintro.usm so the game skips it. The file is not deleted; turn this off to bring it back.'
+        : 'Play the pack intro again?\n\nThis renames the intro video back to videos/developerintro.usm.',
+    )
+    if (!confirmed) return
+    setBusy(true)
+    try {
+      await invoke('mods_set_intro_skip', { path: gameRoot, skipped: next })
+      const active = await invoke<boolean>('mods_intro_skip_active', { path: gameRoot })
+      setIntroSkip(active)
+      setIntroError('')
+      onNotice(active ? 'Intro video skipped.' : 'Intro video restored.')
+    } catch (error) {
+      onNotice(errorMessage(error))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function saveTimer() {
+    if (!gameRoot || !timerLoaded) return
+    if (timerIssues.length) {
+      onNotice(timerIssues[0])
+      return
+    }
+    if (!timerChanges.length) return
+    const summary = timerChanges
+      .map(({ players, from, to }) => `${players} players: ${from ?? 'unset'} → ${to} min`)
+      .join('\n')
+    const confirmed = window.confirm(
+      `Save the Push the Button round timer?\n\n${summary}\n\nThe original file is backed up first. Close Push the Button before continuing.`,
+    )
+    if (!confirmed) return
+    const timer: TimerMap = {}
+    for (const change of timerChanges) timer[String(change.players)] = change.to
+    setBusy(true)
+    try {
+      await invoke('mods_set_ptb_timer', { path: gameRoot, timer })
+      const loaded = await invoke<TimerMap>('mods_ptb_timer', { path: gameRoot })
+      setTimerLoaded(loaded)
+      setTimerDraft(draftFrom(loaded))
+      setTimerError('')
+      onNotice('Round timer saved.')
+    } catch (error) {
+      onNotice(errorMessage(error))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function toggleTmp2() {
+    if (tmp2Extended === null) return
+    const next = !tmp2Extended
+    setBusy(true)
+    try {
+      await invoke('mods_set_tmp2_extended_timers', { enabled: next })
+      const enabled = await invoke<boolean>('mods_tmp2_extended_timers')
+      setTmp2Extended(enabled)
+      onNotice(enabled ? 'Extended timers on.' : 'Extended timers off.')
+    } catch (error) {
+      onNotice(errorMessage(error))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="ptb-action-mods">
+      <div className="ptb-action-mod-row">
+        <button
+          type="button"
+          role="switch"
+          className="ptb-switch ptb-action-switch"
+          aria-checked={introActive === true}
+          onClick={() => void toggleIntro()}
+          disabled={!gameReady || introActive === null || busy}
+        >
+          <span className="ptb-switch-track" aria-hidden="true">
+            <span className="ptb-switch-thumb" />
+          </span>
+          <span className="ptb-switch-copy">
+            <span className="ptb-switch-label">Skip intro</span>
+          </span>
+          <span className="ptb-switch-state">
+            {introActive === null ? '–' : introActive ? 'ON' : 'OFF'}
+          </span>
+        </button>
+      </div>
+
+      <div className="ptb-action-mod-row">
+        <button
+          type="button"
+          role="switch"
+          className="ptb-switch ptb-action-switch"
+          aria-checked={tmp2Extended === true}
+          onClick={() => void toggleTmp2()}
+          disabled={!desktop || tmp2Extended === null || busy}
+        >
+          <span className="ptb-switch-track" aria-hidden="true">
+            <span className="ptb-switch-thumb" />
+          </span>
+          <span className="ptb-switch-copy">
+            <span className="ptb-switch-label">Extended timers</span>
+          </span>
+          <span className="ptb-switch-state">
+            {tmp2Extended === null ? '–' : tmp2Extended ? 'ON' : 'OFF'}
+          </span>
+        </button>
+      </div>
+
+      <div className="ptb-action-mod-row ptb-action-mod-time">
+        <div className="ptb-action-mod-time-head">
+          <span className="ptb-action-mod-label">Game time</span>
+          <span
+            className="ptb-action-mod-status"
+            data-tone={timerChanges.length ? 'changed' : undefined}
+          >
+            {timeState}
+          </span>
+          {timerChanges.length > 0 && (
+            <button
+              type="button"
+              className="button ptb-action-mod-save"
+              onClick={() => void saveTimer()}
+              disabled={!canSaveTimer}
+            >
+              Save
+            </button>
+          )}
+        </div>
+        <div className="ptb-action-time" role="group" aria-label="Round timer by player count">
+          {PLAYER_COUNTS.map((players) => {
+            const key = String(players)
+            const raw = timerDraft[key] ?? ''
+            const value = Number(raw)
+            const invalid =
+              raw.trim() !== '' &&
+              (!Number.isInteger(value) || value < MIN_MINUTES || value > MAX_MINUTES)
+            const changed = raw.trim() !== '' && !invalid && value !== timerLoaded?.[key]
+            return (
+              <label
+                className="ptb-action-time-chip"
+                data-changed={changed}
+                data-invalid={invalid}
+                key={key}
+              >
+                <span className="ptb-action-time-players">{players}</span>
+                <input
+                  className="ptb-action-time-input"
+                  type="number"
+                  min={MIN_MINUTES}
+                  max={MAX_MINUTES}
+                  step={1}
+                  inputMode="numeric"
+                  value={raw}
+                  placeholder={
+                    timerLoaded?.[key] === undefined ? '–' : String(timerLoaded[key])
+                  }
+                  onChange={(event) =>
+                    setTimerDraft((current) => ({
+                      ...current,
+                      [key]: event.target.value,
+                    }))
+                  }
+                  disabled={busy || !timerAvailable}
+                  aria-label={`Round timer for ${players} players, in minutes`}
+                  aria-invalid={invalid}
+                />
+                <span className="ptb-action-time-unit">m</span>
+              </label>
+            )
+          })}
+        </div>
+        {(timerIssues.length > 0 || timerError) && (
+          <div className="ptb-mod-error">{timerIssues[0] ?? timerError}</div>
+        )}
+      </div>
+
+      {introError && <div className="ptb-mod-error">{introError}</div>}
+    </div>
+  )
+}
+
