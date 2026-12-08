@@ -1,3 +1,4 @@
+mod audio;
 mod launch;
 mod modding;
 mod mods;
@@ -219,6 +220,29 @@ async fn preview_voice(app: AppHandle, text: String, sid: Option<i32>) -> Result
         received_at.elapsed().as_millis()
     );
     Ok(path.to_string_lossy().into_owned())
+}
+
+/// Synthesizes the offline voice reading `text` and plays it from the Rust
+/// process: WebKit's sandboxed web process cannot run the GStreamer audio
+/// pipeline, so `<audio>` freezes the window. `sid` is the zero-based speaker
+/// number (0-7); the UI labels them "Voice 1" to "Voice 8".
+#[tauri::command]
+async fn play_voice_preview(app: AppHandle, text: String, sid: Option<i32>) -> Result<(), String> {
+    let app_data = app_data_dir(&app)?;
+    let model_dir = tts_model_dir(&app)?;
+    let sid = sid.unwrap_or(tts::DEFAULT_VOICE_ID);
+    eprintln!(
+        "[voice-preview] command received action=play chars={} sid={sid}",
+        text.chars().count()
+    );
+    audio::play_preview(app, model_dir, app_data, text, sid).await
+}
+
+/// Stops the voice preview that is playing, if any.
+#[tauri::command]
+fn stop_voice_preview() -> Result<(), String> {
+    eprintln!("[voice-preview] command received action=stop");
+    audio::stop_preview()
 }
 
 #[tauri::command]
@@ -582,6 +606,8 @@ pub fn run() {
             apply_question_pack,
             apply_test_question,
             preview_voice,
+            play_voice_preview,
+            stop_voice_preview,
             restore_tmp2_questions,
             detect_ptb_install,
             inspect_ptb_install,

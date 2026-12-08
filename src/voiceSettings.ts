@@ -7,6 +7,8 @@
  */
 export const VOICE_STORAGE_KEY = 'tmp2.voiceSid'
 export const VOICE_COUNT = 8
+/** Fired on `window` with the new sid whenever the chosen voice changes. */
+export const VOICE_CHANGE_EVENT = 'tmp2-voice-change'
 
 /** Reads the chosen voice (0-7), falling back to the first speaker. */
 export function readChosenSid(): number {
@@ -18,4 +20,14 @@ export function readChosenSid(): number {
   } catch {
     return 0
   }
+}
+
+/** Remembers the chosen voice and keeps every picker on screen in step. */
+export function writeChosenSid(sid: number) {
+  try {
+    window.localStorage.setItem(VOICE_STORAGE_KEY, String(sid))
+  } catch {
+    // A blocked storage area just means the choice lasts for this session.
+  }
+  window.dispatchEvent(new CustomEvent<number>(VOICE_CHANGE_EVENT, { detail: sid }))
 }

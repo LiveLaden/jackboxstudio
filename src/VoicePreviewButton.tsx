@@ -1,74 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { convertFileSrc, invoke, isTauri } from '@tauri-apps/api/core'
+import { invoke, isTauri } from '@tauri-apps/api/core'
+import { listen } from '@tauri-apps/api/event'
+import { readChosenSid, VOICE_CHANGE_EVENT, VOICE_COUNT, writeChosenSid } from './voiceSettings'
 import './VoicePreview.css'
 
-/** One player for the whole app, so a new preview replaces the old one. */
-let player: HTMLAudioElement | null = null
-
-function sharedPlayer(): HTMLAudioElement {
-  if (!player) player = new Audio()
-  return player
-}
-
-/** Stops whatever the shared player is doing and releases the file it read. */
-function stopPlayback() {
-  const element = sharedPlayer()
-  element.pause()
-  element.removeAttribute('src')
-  element.load()
-}
-
-/** `play()` can stay pending forever if the media pipeline stalls. */
-class PlayTimeoutError extends Error {}
-
-function playWithTimeout(element: HTMLAudioElement): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const timer = window.setTimeout(
-      () => reject(new PlayTimeoutError('Voice preview timed out while starting playback.')),
-      15_000,
-    )
-    element.play().then(
-      () => {
-        window.clearTimeout(timer)
-        console.log('[voice-preview] play resolved')
-        resolve()
-      },
-      (error: unknown) => {
-        window.clearTimeout(timer)
-        reject(error)
-      },
-    )
-  })
-}
-
-/** The bundled Kitten voice ships eight speakers, labelled 1-8 in the UI. */
-const VOICE_COUNT = 8
-/** Stored zero-based, so it maps straight onto the backend's `sid`. */
-const VOICE_STORAGE_KEY = 'tmp2.voiceSid'
-const VOICE_CHANGE_EVENT = 'tmp2-voice-change'
-
-function normalizeSid(value: number): number {
-  return Number.isInteger(value) && value >= 0 && value < VOICE_COUNT ? value : 0
-}
-
-function readChosenSid(): number {
-  try {
-    const raw = window.localStorage.getItem(VOICE_STORAGE_KEY)
-    return raw === null ? 0 : normalizeSid(Number.parseInt(raw, 10))
-  } catch {
-    return 0
-  }
-}
-
-function writeChosenSid(sid: number) {
-  try {
-    window.localStorage.setItem(VOICE_STORAGE_KEY, String(sid))
-  } catch {
-    // A blocked storage area just means the choice lasts for this session.
-  }
-  // Every picker on screen shows the chosen voice, so keep them in step.
-  window.dispatchEvent(new CustomEvent<number>(VOICE_CHANGE_EVENT, { detail: sid }))
-}
+/** Emitted by the Rust player when the line has finished. */
+const ENDED_EVENT = 'voice-preview-ended'
 
 type Props = {
   /** The line the offline voice should read. */
@@ -78,9 +15,10 @@ type Props = {
 }
 
 /**
- * Plays the offline English voice reading `text`. The first preview loads the
- * voice (about two seconds); later ones reuse it. A small chooser beside the
- * button auditions any of the eight bundled speakers and remembers the pick.
+ * Plays the offline English voice reading `text`. The Rust process synthesizes
+ * and plays it, because WebKit's sandboxed audio pipeline cannot find GStreamer
+ * and wedges the window. A small chooser beside the button auditions any of the
+ * eight bundled speakers and remembers the pick.
  */
 export default function VoicePreviewButton({ text, onError }: Props) {
   const [busy, setBusy] = useState(false)
@@ -92,14 +30,25 @@ export default function VoicePreviewButton({ text, onError }: Props) {
 
   useEffect(() => {
     mounted.current = true
-    const element = sharedPlayer()
-    const settle = () => setPlaying(false)
-    element.addEventListener('ended', settle)
-    element.addEventListener('pause', settle)
+    let unlisten: (() => void) | undefined
+    let disposed = false
+    if (isTauri()) {
+      void listen(ENDED_EVENT, () => {
+        if (mounted.current) setPlaying(false)
+      })
+        .then((stopListening) => {
+          // The listener can resolve after unmount; drop it right away then.
+          if (disposed) stopListening()
+          else unlisten = stopListening
+        })
+        .catch((error: unknown) => {
+          console.error('[voice-preview] listener failed', error)
+        })
+    }
     return () => {
       mounted.current = false
-      element.removeEventListener('ended', settle)
-      element.removeEventListener('pause', settle)
+      disposed = true
+      unlisten?.()
     }
   }, [])
 
@@ -133,37 +82,33 @@ export default function VoicePreviewButton({ text, onError }: Props) {
   const desktop = isTauri()
 
   async function runPreview(sid: number) {
-    // Stop the previous line before synthesis replaces its file on disk, so the
-    // player never reads a file that is being rewritten underneath it.
-    stopPlayback()
-    setPlaying(false)
     setBusy(true)
     try {
-      console.log('[voice-preview] invoke sent', { length: text.length, sid })
-      const path = await invoke<string>('preview_voice', { text, sid })
-      console.log('[voice-preview] invoke resolved', path)
-      if (!mounted.current) return
-      const element = sharedPlayer()
-      // A fresh query string keeps the webview from replaying cached audio.
-      element.src = `${convertFileSrc(path)}?t=${Date.now()}`
-      element.load()
-      await playWithTimeout(element)
+      console.log('[voice-preview] play', { length: text.length, sid })
+      // Resolves as soon as the audio output has the line, so `busy` covers
+      // cueing and synthesis while the label switches to "Stop preview" after.
+      await invoke('play_voice_preview', { text, sid })
       if (mounted.current) setPlaying(true)
     } catch (error) {
-      if (error instanceof PlayTimeoutError) {
-        onError('Voice preview timed out while starting playback.')
-      } else {
-        onError(error instanceof Error ? error.message : String(error))
-      }
+      onError(error instanceof Error ? error.message : String(error))
     } finally {
       if (mounted.current) setBusy(false)
     }
   }
 
+  async function stopPreview() {
+    console.log('[voice-preview] stop')
+    setPlaying(false)
+    try {
+      await invoke('stop_voice_preview')
+    } catch (error) {
+      onError(error instanceof Error ? error.message : String(error))
+    }
+  }
+
   function toggle() {
     if (playing) {
-      stopPlayback()
-      setPlaying(false)
+      void stopPreview()
       return
     }
     if (busy || !ready || !desktop) return
